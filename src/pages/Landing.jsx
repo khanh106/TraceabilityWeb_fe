@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Container,
@@ -20,7 +20,16 @@ import {
   ThemeProvider,
   createTheme,
   CssBaseline,
-  Paper
+  Paper,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Tabs,
+  Tab,
+  Alert,
+  IconButton,
+  CircularProgress
 } from '@mui/material';
 import {
   Agriculture,
@@ -31,8 +40,12 @@ import {
   AccountTree,
   Storage,
   ArrowForward,
-  Info
+  Info,
+  CloudUpload,
+  PhotoCamera,
+  Close
 } from '@mui/icons-material';
+import { Html5Qrcode } from 'html5-qrcode';
 
 // Define a premium modern theme
 const theme = createTheme({
@@ -113,6 +126,112 @@ function Landing() {
   const navigate = useNavigate();
   const [activeStep, setActiveStep] = useState(0);
 
+  // QR Scanner State
+  const [openScanDialog, setOpenScanDialog] = useState(false);
+  const [scanTab, setScanTab] = useState(0); // 0 = camera, 1 = file upload
+  const [scanError, setScanError] = useState('');
+  const [html5QrCodeInstance, setHtml5QrCodeInstance] = useState(null);
+  const [cameraActive, setCameraActive] = useState(false);
+
+  const startScanner = async () => {
+    setScanError('');
+    try {
+      const html5QrCode = new Html5Qrcode("qr-reader-container");
+      setHtml5QrCodeInstance(html5QrCode);
+      setCameraActive(true);
+      await html5QrCode.start(
+        { facingMode: "environment" },
+        {
+          fps: 10,
+          qrbox: (width, height) => {
+            const size = Math.min(width, height) * 0.7;
+            return { width: size, height: size };
+          }
+        },
+        (decodedText) => {
+          handleScanSuccess(decodedText, html5QrCode);
+        },
+        (errorMessage) => {
+          // Silent scan failure for bad frames
+        }
+      );
+    } catch (err) {
+      console.error(err);
+      setScanError("Không thể truy cập camera. Vui lòng cấp quyền camera cho trình duyệt hoặc thử tải ảnh lên.");
+      setCameraActive(false);
+    }
+  };
+
+  const stopScanner = async (instance = html5QrCodeInstance) => {
+    if (instance && instance.isScanning) {
+      try {
+        await instance.stop();
+      } catch (err) {
+        console.error("Lỗi khi dừng camera:", err);
+      }
+    }
+    setCameraActive(false);
+    setHtml5QrCodeInstance(null);
+  };
+
+  const handleScanSuccess = async (decodedText, scannerInstance) => {
+    await stopScanner(scannerInstance);
+    setOpenScanDialog(false);
+    
+    try {
+      const url = new URL(decodedText);
+      const pathname = url.pathname;
+      const match = pathname.match(/\/trace\/(\d+)/);
+      if (match && match[1]) {
+        const batchId = match[1];
+        navigate(`/trace/${batchId}`);
+      } else {
+        alert("Định dạng mã QR không phải liên kết truy xuất nguồn gốc FruitChain.");
+      }
+    } catch (err) {
+      // Fallback if not URL: check if it's a numeric ID
+      if (/^\d+$/.test(decodedText.trim())) {
+        navigate(`/trace/${decodedText.trim()}`);
+      } else {
+        alert("Nội dung QR không hợp lệ: " + decodedText);
+      }
+    }
+  };
+
+  const handleFileChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    setScanError('');
+    
+    const html5QrCode = new Html5Qrcode("qr-reader-container-hidden");
+    try {
+      const decodedText = await html5QrCode.scanFile(file, true);
+      handleScanSuccess(decodedText, html5QrCode);
+    } catch (err) {
+      console.error(err);
+      setScanError("Không tìm thấy mã QR nào trong tệp ảnh này. Vui lòng thử lại với ảnh rõ hơn.");
+    }
+  };
+
+  useEffect(() => {
+    if (openScanDialog && scanTab === 0) {
+      const timer = setTimeout(() => {
+        startScanner();
+      }, 300);
+      return () => {
+        clearTimeout(timer);
+      };
+    } else {
+      stopScanner();
+    }
+  }, [openScanDialog, scanTab]);
+
+  useEffect(() => {
+    return () => {
+      stopScanner();
+    };
+  }, []);
+
   const steps = [
     {
       label: 'Nông dân (Farmer) - Gieo trồng & Chăm sóc',
@@ -160,14 +279,26 @@ function Landing() {
                 <Button color="inherit" href="#demo">Trải nghiệm demo</Button>
                 <Button color="inherit" href="#architecture">Kiến trúc</Button>
               </Stack>
-              <Button 
-                variant="contained" 
-                color="secondary" 
-                endIcon={<ArrowForward />}
-                onClick={() => navigate('/login')}
-              >
-                Đăng nhập Portal
-              </Button>
+              <Stack direction="row" spacing={2}>
+                <Button 
+                  variant="outlined" 
+                  color="secondary" 
+                  startIcon={<QrCode />}
+                  onClick={() => setOpenScanDialog(true)}
+                  sx={{ borderRadius: 2 }}
+                >
+                  Quét Tem QR
+                </Button>
+                <Button 
+                  variant="contained" 
+                  color="secondary" 
+                  endIcon={<ArrowForward />}
+                  onClick={() => navigate('/login')}
+                  sx={{ borderRadius: 2 }}
+                >
+                  Đăng nhập Portal
+                </Button>
+              </Stack>
             </Toolbar>
           </Container>
         </AppBar>
@@ -194,10 +325,32 @@ function Landing() {
               Giải pháp truy xuất nguồn gốc nông sản toàn diện từ trang trại đến bàn ăn. Bảo chứng niềm tin người tiêu dùng thông qua hợp đồng thông minh Blockchain và hỗ trợ AI giải đáp thắc mắc.
             </Typography>
             <Stack direction="row" spacing={2} justifyContent="center">
-              <Button variant="contained" size="large" color="primary" startIcon={<Timeline />} href="#demo">
+              <Button 
+                variant="contained" 
+                size="large" 
+                color="secondary" 
+                startIcon={<QrCode />} 
+                onClick={() => setOpenScanDialog(true)}
+              >
+                Quét tem QR Code
+              </Button>
+              <Button 
+                variant="outlined" 
+                size="large" 
+                color="primary" 
+                startIcon={<Timeline />} 
+                href="#demo"
+              >
                 Trải nghiệm Timeline
               </Button>
-              <Button variant="outlined" size="large" color="secondary" startIcon={<SmartToy />} href="#demo">
+              <Button 
+                variant="outlined" 
+                size="large" 
+                color="inherit" 
+                startIcon={<SmartToy />} 
+                href="#demo"
+                sx={{ color: 'text.secondary', borderColor: 'rgba(255,255,255,0.1)' }}
+              >
                 Hỏi đáp AI Agent
               </Button>
             </Stack>
@@ -375,6 +528,149 @@ function Landing() {
             </Typography>
           </Container>
         </Box>
+
+        {/* QR Code Scanner Dialog */}
+        <Dialog
+          open={openScanDialog}
+          onClose={() => setOpenScanDialog(false)}
+          fullWidth
+          maxWidth="xs"
+          PaperProps={{
+            sx: { bgcolor: '#112240', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 4 }
+          }}
+        >
+          <DialogTitle sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)', pb: 2, textAlign: 'center', position: 'relative' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+              <QrCode color="secondary" /> Quét Tem Truy Xuất
+            </Typography>
+            <IconButton
+              onClick={() => setOpenScanDialog(false)}
+              sx={{ position: 'absolute', right: 8, top: 8, color: 'text.secondary' }}
+            >
+              <Close />
+            </IconButton>
+          </DialogTitle>
+          
+          <DialogContent sx={{ py: 3, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            <Tabs 
+              value={scanTab} 
+              onChange={(e, val) => setScanTab(val)} 
+              textColor="secondary"
+              indicatorColor="secondary"
+              sx={{ mb: 3, borderBottom: '1px solid rgba(255,255,255,0.05)', width: '100%' }}
+              variant="fullWidth"
+            >
+              <Tab label="Sử dụng Camera" icon={<PhotoCamera />} iconPosition="start" sx={{ textTransform: 'none', fontWeight: 600 }} />
+              <Tab label="Tải ảnh mã QR" icon={<CloudUpload />} iconPosition="start" sx={{ textTransform: 'none', fontWeight: 600 }} />
+            </Tabs>
+
+            {scanError && (
+              <Alert severity="error" sx={{ mb: 2, width: '100%', borderRadius: 2 }}>
+                {scanError}
+              </Alert>
+            )}
+
+            {scanTab === 0 ? (
+              // Camera scanning tab
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+                <Box sx={{ 
+                  position: 'relative', 
+                  width: '100%', 
+                  maxWidth: 280, 
+                  height: 280, 
+                  borderRadius: 3, 
+                  overflow: 'hidden', 
+                  bgcolor: '#070f1e',
+                  border: '2px solid rgba(0, 176, 255, 0.3)',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
+                  mb: 2,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center'
+                }}>
+                  {/* The camera feed container */}
+                  <Box id="qr-reader-container" sx={{ width: '100%', height: '100%', '& video': { width: '100% !important', height: '100% !important', objectFit: 'cover' } }} />
+                  
+                  {cameraActive && (
+                    // Scanning laser animation line
+                    <Box sx={{
+                      position: 'absolute',
+                      left: 0,
+                      right: 0,
+                      height: '3px',
+                      background: '#00b0ff',
+                      boxShadow: '0 0 10px #00b0ff, 0 0 20px #00b0ff',
+                      animation: 'scanAnimation 2s linear infinite',
+                      zIndex: 10,
+                      '@keyframes scanAnimation': {
+                        '0%': { top: '10%' },
+                        '50%': { top: '90%' },
+                        '100%': { top: '10%' }
+                      }
+                    }} />
+                  )}
+                  
+                  {!cameraActive && !scanError && (
+                    <CircularProgress size={40} color="secondary" />
+                  )}
+                </Box>
+                <Typography variant="caption" color="text.secondary" align="center" sx={{ px: 2 }}>
+                  Đặt tem QR Code chứa thông tin trái cây trước camera của bạn để tự động quét.
+                </Typography>
+              </Box>
+            ) : (
+              // Image upload tab
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%' }}>
+                <Paper
+                  component="label"
+                  variant="outlined"
+                  sx={{
+                    width: '100%',
+                    py: 5,
+                    px: 3,
+                    borderRadius: 3,
+                    borderStyle: 'dashed',
+                    borderColor: 'rgba(255,255,255,0.15)',
+                    bgcolor: 'rgba(255,255,255,0.01)',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 1.5,
+                    transition: 'all 0.2s',
+                    '&:hover': {
+                      borderColor: 'secondary.main',
+                      bgcolor: 'rgba(0,176,255,0.02)'
+                    }
+                  }}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    hidden
+                    onChange={handleFileChange}
+                  />
+                  <CloudUpload color="secondary" sx={{ fontSize: 45 }} />
+                  <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    Chọn hoặc Kéo thả ảnh tem QR vào đây
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary">
+                    Hỗ trợ tệp PNG, JPG, JPEG hoặc ảnh chụp màn hình
+                  </Typography>
+                </Paper>
+              </Box>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 2, borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'center' }}>
+            <Button onClick={() => setOpenScanDialog(false)} color="inherit" sx={{ color: 'text.secondary' }}>
+              Hủy bỏ
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Hidden scan div required by html5-qrcode for file scanning */}
+        <div id="qr-reader-container-hidden" style={{ display: 'none' }} />
 
       </Box>
     </ThemeProvider>
