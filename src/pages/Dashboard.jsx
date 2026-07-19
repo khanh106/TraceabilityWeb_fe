@@ -16,7 +16,14 @@ import {
   Paper,
   ThemeProvider,
   createTheme,
-  CssBaseline
+  CssBaseline,
+  Avatar,
+  IconButton,
+  Tooltip,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions
 } from '@mui/material';
 import {
   AccountTree,
@@ -27,34 +34,79 @@ import {
   QrCode,
   AdminPanelSettings,
   Build,
-  AccountBalanceWallet
+  AccountBalanceWallet,
+  NotificationsActive,
+  HomeWork,
+  Business
 } from '@mui/icons-material';
+import API from '../services/api';
 
-// Theme configuration
+// Light Organic Theme matching the Landing Page
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
-      main: '#2e7d32', // Forest Green
-      light: '#4caf50',
-      dark: '#1b5e20',
+      main: '#1b5e20', // Forest Green
+      light: '#2e7d32',
+      dark: '#0e3a0e',
     },
     secondary: {
-      main: '#00b0ff', // Vivid Blue for Blockchain/AI
-      light: '#33c9dc',
-      dark: '#005b9f',
+      main: '#ff9800', // Fruit Orange
+      light: '#ffb74d',
+      dark: '#f57c00',
     },
     background: {
-      default: '#0a192f', // Deep dark blue-gray
-      paper: '#112240', // Lighter container bg
+      default: '#f5f7f2', // Clean light organic cream
+      paper: '#ffffff',
     },
     text: {
-      primary: '#f8fafc',
-      secondary: '#94a3b8',
+      primary: '#1e293b',
+      secondary: '#64748b',
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Lexend", "Inter", sans-serif',
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          textTransform: 'none',
+          fontWeight: 700,
+          transition: 'all 0.3s ease',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          borderRadius: 24,
+          padding: 8,
+          border: '1px solid rgba(27, 94, 32, 0.08)'
+        }
+      }
+    }
   },
 });
 
@@ -62,6 +114,7 @@ function Dashboard() {
   const navigate = useNavigate();
   const [user, setUser] = useState(null);
   const [walletAddress, setWalletAddress] = useState('');
+  const [openProfileModal, setOpenProfileModal] = useState(false);
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -146,6 +199,14 @@ function Dashboard() {
     navigate('/');
   };
 
+  const handleOpenProfileModal = () => {
+    setOpenProfileModal(true);
+  };
+
+  const handleCloseProfileModal = () => {
+    setOpenProfileModal(false);
+  };
+
   if (!user) {
     return null; // Don't render anything while checking auth in useEffect
   }
@@ -193,23 +254,28 @@ function Dashboard() {
     switch (roleName?.toLowerCase()) {
       case 'admin':
         return [
-          { title: 'Quản lý tài khoản', desc: 'Thêm mới nông dân, hợp tác xã, doanh nghiệp', icon: <Person color="error" />, path: '/admin/accounts' },
+          { title: 'Phê duyệt tài khoản', desc: 'Phê duyệt kích hoạt tài khoản đăng ký tự do', icon: <NotificationsActive color="warning" />, path: '/admin/approvals' },
+          { title: 'Quản lý tài khoản', desc: 'Quản lý thông tin tài khoản người dùng đã hoạt động', icon: <Person color="error" />, path: '/admin/accounts' },
           { title: 'Quản lý loại hoa quả', desc: 'Định nghĩa danh mục quả sạch trong hệ thống', icon: <Build color="error" />, path: '/admin/fruits' },
           { title: 'Quản lý trang trại', desc: 'Quản lý các cơ sở trang trại tham gia chuỗi cung ứng', icon: <Agriculture color="error" />, path: '/admin/farms' }
         ];
       case 'farmer':
         return [
           { title: 'Quản lý lô hàng', desc: 'Xem danh sách và tạo mới lô hoa quả sạch', icon: <Agriculture color="primary" />, path: '/farmer/dashboard' },
-          { title: 'Ghi nhật ký canh tác', desc: 'Ghi lại hoạt động bón phân, tưới nước...', icon: <AccountTree color="primary" />, path: '/farmer/dashboard' }
+          { title: 'Ghi nhật ký canh tác', desc: 'Ghi lại hoạt động bón phân, tưới nước...', icon: <AccountTree color="primary" />, path: '/farmer/dashboard' },
+          { title: 'Đăng ký trang trại', desc: 'Đăng ký và quản lý các trang trại gieo trồng sở hữu', icon: <HomeWork color="primary" />, path: '/farmer/farms' },
+          { title: 'Liên kết doanh nghiệp', desc: 'Yêu cầu liên kết và theo dõi đối tác đóng gói', icon: <Business color="primary" />, path: '/farmer/enterprises' }
         ];
       case 'cooperative':
         return [
-          { title: 'Phiếu kiểm định chất lượng', desc: 'Xét duyệt chất lượng lô hàng (Approved / Rejected)', icon: <VerifiedUser color="success" />, path: '/cooperative/dashboard' }
+          { title: 'Phiếu kiểm định chất lượng', desc: 'Xét duyệt chất lượng lô hàng (Approved / Rejected)', icon: <VerifiedUser color="success" />, path: '/cooperative/dashboard' },
+          { title: 'Phê duyệt nông dân', desc: 'Phê duyệt kích hoạt tài khoản đăng ký mới của nông dân liên kết', icon: <Person color="success" />, path: '/cooperative/approvals' }
         ];
       case 'enterprise':
         return [
           { title: 'Đóng gói & Sinh QR', desc: 'Tạo mã QR truy xuất và in tem đóng gói', icon: <QrCode color="secondary" />, path: '/enterprise/dashboard' },
-          { title: 'Xuất bản Blockchain', desc: 'Ghi thông tin mã hóa bất biến lên Blockchain', icon: <AccountTree color="secondary" />, path: '/enterprise/dashboard' }
+          { title: 'Xuất bản Blockchain', desc: 'Ghi thông tin mã hóa bất biến lên Blockchain', icon: <AccountTree color="secondary" />, path: '/enterprise/dashboard' },
+          { title: 'Duyệt liên kết Nông dân', desc: 'Phê duyệt các yêu cầu liên kết vận chuyển từ nông dân', icon: <Person color="secondary" />, path: '/enterprise/farmer-links' }
         ];
       default:
         return [];
@@ -221,33 +287,254 @@ function Dashboard() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Box sx={{ minHeight: '100vh', display: 'flex', bgcolor: 'background.default' }}>
         
-        {/* Navigation Header */}
-        <AppBar position="static" elevation={0} sx={{ background: '#112240', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
-          <Container maxWidth="lg">
+        {/* Left Sidebar Layout */}
+        <Box sx={{
+          width: 280,
+          flexShrink: 0,
+          bgcolor: '#eaf2e3', borderRight: '1px solid rgba(27, 94, 32, 0.08)',
+          display: { xs: 'none', md: 'flex' },
+          flexDirection: 'column',
+          p: 3,
+          zIndex: 10,
+          height: '100vh',
+          position: 'sticky',
+          top: 0
+        }}>
+          {/* Logo */}
+          <Box sx={{ mb: 4, display: 'flex', justifyContent: 'center' }}>
+            <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: 44, width: 'auto' }} />
+          </Box>
+
+          {/* Profile Quick View */}
+          <Box 
+            onClick={handleOpenProfileModal}
+            sx={{ 
+              textAlign: 'center', 
+              mb: 4, 
+              p: 2, 
+              bgcolor: 'rgba(27, 94, 32, 0.04)', 
+              borderRadius: '20px', 
+              border: '1px solid rgba(27, 94, 32, 0.08)',
+              cursor: 'pointer',
+              transition: 'all 0.2s',
+              '&:hover': {
+                bgcolor: 'rgba(27, 94, 32, 0.08)'
+              }
+            }}
+          >
+            <Avatar 
+              sx={{ width: 60, height: 60, mx: 'auto', mb: 1.5, border: '2px solid rgba(27, 94, 32, 0.08)', bgcolor: 'primary.main', color: '#fff' }}
+            >
+              <Person sx={{ fontSize: 32 }} />
+            </Avatar>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '0.95rem' }}>
+              {user.fullName || 'Tên người dùng'}
+            </Typography>
+            <Typography variant="caption" color="text.secondary" display="block" sx={{ mb: 1.5 }}>
+              {user.email}
+            </Typography>
+            <Chip 
+              icon={badge.icon}
+              label={badge.label.split(' (')[0]} 
+              color={badge.color} 
+              size="small"
+              sx={{ fontWeight: 700, fontSize: '0.75rem' }}
+            />
+          </Box>
+
+          {/* Navigation Links */}
+          <Stack spacing={1} sx={{ flexGrow: 1, overflowY: 'auto' }}>
+            <Typography variant="caption" sx={{ fontWeight: 800, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.05em', px: 1, mb: 0.5 }}>
+              Chức năng chính
+            </Typography>
+            {actions.map((act, index) => (
+              <Button
+                key={index}
+                variant="text"
+                fullWidth
+                onClick={() => act.path && navigate(act.path)}
+                startIcon={act.icon}
+                sx={{
+                  justifyContent: 'flex-start',
+                  px: 2,
+                  py: 1.25,
+                  borderRadius: '12px',
+                  color: 'text.secondary',
+                  fontWeight: 700,
+                  fontSize: '0.85rem',
+                  '&:hover': {
+                    bgcolor: 'rgba(27, 94, 32, 0.06)',
+                    color: 'primary.main',
+                  }
+                }}
+              >
+                {act.title}
+              </Button>
+            ))}
+          </Stack>
+
+          {/* Logout Button */}
+          <Button
+            variant="outlined"
+            color="error"
+            fullWidth
+            startIcon={<ExitToApp />}
+            onClick={handleLogout}
+            sx={{ mt: 'auto', borderRadius: '12px', py: 1.25, fontWeight: 700, textTransform: 'none' }}
+          >
+            Đăng xuất
+          </Button>
+        </Box>
+
+        {/* Right Main Content Panel */}
+        <Box sx={{ flexGrow: 1, display: 'flex', flexDirection: 'column', minWidth: 0, position: 'relative' }}>
+          
+          {/* Background Dotted Grids inside Main Panel */}
+          <Box sx={{
+            position: 'absolute',
+            right: '2%',
+            bottom: '5%',
+            width: '120px',
+            height: '240px',
+            backgroundImage: 'radial-gradient(rgba(27, 94, 32, 0.06) 1.5px, transparent 1.5px)',
+            backgroundSize: '18px 18px',
+            zIndex: 1,
+            pointerEvents: 'none',
+            display: { xs: 'none', md: 'block' }
+          }} />
+
+          {/* Mobile Top Header (only visible on mobile layout, triggers profile modal too) */}
+          <AppBar position="static" elevation={0} sx={{ display: { xs: 'flex', md: 'none' }, bgcolor: 'background.paper', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', color: 'text.primary' }}>
             <Toolbar sx={{ justifyContent: 'space-between' }}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <AccountTree sx={{ color: '#00b0ff', fontSize: 26 }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '0.05em' }}>
-                  FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                </Typography>
-                <Chip 
-                  label="Portal Quản trị" 
-                  size="small" 
-                  sx={{ ml: 2, bgcolor: 'rgba(0,176,255,0.1)', color: '#00b0ff', fontWeight: 600 }} 
-                />
+              <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: 36, width: 'auto' }} />
+              <IconButton onClick={handleOpenProfileModal} sx={{ color: 'primary.main' }}>
+                <Person />
+              </IconButton>
+            </Toolbar>
+          </AppBar>
+
+          {/* Profile Details Dialog Modal */}
+          <Dialog
+            open={openProfileModal}
+            onClose={handleCloseProfileModal}
+            maxWidth="xs"
+            fullWidth
+            slotProps={{
+              backdrop: {
+                sx: { backgroundColor: 'rgba(0, 0, 0, 0.4)', backdropFilter: 'blur(4px)' }
+              }
+            }}
+          >
+            <DialogTitle sx={{ fontWeight: 800, color: 'primary.main', pb: 1, fontFamily: "'Lexend', sans-serif" }}>
+              Thông tin tài khoản
+            </DialogTitle>
+            <DialogContent sx={{ pt: 2 }}>
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3, mt: 1 }}>
+                <Avatar sx={{ width: 56, height: 56, bgcolor: 'rgba(27, 94, 32, 0.08)', color: 'primary.main', border: '2px solid rgba(27, 94, 32, 0.1)' }}>
+                  <Person sx={{ fontSize: 32 }} />
+                </Avatar>
+                <Box>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', lineHeight: 1.2 }}>
+                    {user.fullName || 'Tên người dùng'}
+                  </Typography>
+                  <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, display: 'block' }}>
+                    ID: #{user.id || 'N/A'}
+                  </Typography>
+                </Box>
+              </Box>
+
+              <Divider sx={{ my: 2, borderColor: 'rgba(27, 94, 32, 0.08)' }} />
+
+              <Stack spacing={2}>
+                <Box sx={{ textAlign: 'left' }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Địa chỉ Email
+                  </Typography>
+                  <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary', mt: 0.5 }}>
+                    {user.email || 'N/A'}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ textAlign: 'left' }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Nhóm tài khoản
+                  </Typography>
+                  <Box sx={{ mt: 0.5 }}>
+                    <Chip 
+                      icon={badge.icon}
+                      label={badge.label} 
+                      color={badge.color} 
+                      size="small"
+                      sx={{ fontWeight: 700 }}
+                    />
+                  </Box>
+                </Box>
+
+                <Box sx={{ textAlign: 'left' }}>
+                  <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                    Trạng thái hoạt động
+                  </Typography>
+                  <Box sx={{ mt: 0.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Box sx={{ width: 8, height: 8, borderRadius: '50%', bgcolor: '#4ade80' }} />
+                    <Typography variant="body2" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                      Đã kích hoạt
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {user.role?.toLowerCase() === 'enterprise' && walletAddress && (
+                  <Box sx={{ textAlign: 'left' }}>
+                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                      Ví Blockchain đã liên kết
+                    </Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'primary.main', mt: 0.5, wordBreak: 'break-all' }}>
+                      {walletAddress}
+                    </Typography>
+                  </Box>
+                )}
               </Stack>
+            </DialogContent>
+            <DialogActions sx={{ px: 3, pb: 2.5 }}>
+              <Button onClick={handleCloseProfileModal} variant="outlined" color="primary" sx={{ px: 3 }}>
+                Đóng
+              </Button>
+            </DialogActions>
+          </Dialog>
+
+          {/* Main Scrollable Area */}
+          <Box sx={{ p: { xs: 3, md: 5 }, flexGrow: 1, overflowY: 'auto', zIndex: 2 }}>
+            
+            {/* Header section with welcome title and profile button aligned horizontally */}
+            <Box sx={{ 
+              display: 'flex', 
+              justifyContent: 'space-between', 
+              alignItems: 'center', 
+              flexWrap: 'wrap', 
+              gap: 2, 
+              mb: 4 
+            }}>
+              <Box sx={{ textAlign: 'left' }}>
+                <Typography variant="h4" sx={{ fontWeight: 900, color: 'primary.main', mb: 1, fontFamily: "'Lexend', sans-serif", fontSize: { xs: '1.75rem', md: '2.2rem' } }}>
+                  Chào mừng quay trở lại!
+                </Typography>
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  Dưới đây là các chức năng được phân quyền phù hợp cho nhóm tài khoản của bạn trên hệ thống FruitChain.
+                </Typography>
+              </Box>
+
               <Stack direction="row" spacing={2} alignItems="center">
+                {/* MetaMask Wallet if Enterprise */}
                 {user.role?.toLowerCase() === 'enterprise' && (
-                  <>
+                  <Box>
                     {walletAddress ? (
                       <Chip
-                        icon={<AccountBalanceWallet style={{ color: '#4ade80' }} />}
-                        label={`Đã kết nối: ${walletAddress.substring(0, 6)}...${walletAddress.substring(walletAddress.length - 4)}`}
+                        icon={<AccountBalanceWallet style={{ color: '#1b5e20', fontSize: 18 }} />}
+                        label={'Ví: ' + walletAddress.substring(0, 6) + '...' + walletAddress.substring(walletAddress.length - 4)}
                         color="success"
                         variant="outlined"
-                        sx={{ fontWeight: 600, borderColor: '#2e7d32' }}
+                        sx={{ fontWeight: 700, borderColor: 'rgba(27, 94, 32, 0.2)', bgcolor: 'rgba(27, 94, 32, 0.04)', fontSize: '0.85rem' }}
                       />
                     ) : (
                       <Button
@@ -256,142 +543,121 @@ function Dashboard() {
                         size="small"
                         startIcon={<AccountBalanceWallet />}
                         onClick={connectWallet}
-                        sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
+                        sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600, fontSize: '0.8rem' }}
                       >
                         Kết nối ví MetaMask
                       </Button>
                     )}
-                  </>
+                  </Box>
                 )}
 
-                <Button 
-                  variant="outlined" 
-                  color="inherit" 
-                  startIcon={<ExitToApp />} 
-                  onClick={handleLogout}
-                  sx={{ borderColor: 'rgba(255,255,255,0.2)' }}
-                >
-                  Đăng xuất
-                </Button>
+                {/* Explicit Profile View Icon Button */}
+                <Tooltip title="Xem thông tin tài khoản">
+                  <IconButton 
+                    onClick={handleOpenProfileModal}
+                    sx={{ 
+                      color: '#ffffff', 
+                      bgcolor: 'primary.main', 
+                      border: '1px solid rgba(27, 94, 32, 0.15)',
+                      boxShadow: '0 4px 14px 0 rgba(27, 94, 32, 0.2)',
+                      width: 44,
+                      height: 44,
+                      '&:hover': { 
+                        bgcolor: 'primary.dark',
+                        transform: 'translateY(-2px)'
+                      },
+                      transition: 'all 0.2s ease-in-out'
+                    }}
+                  >
+                    <Person sx={{ fontSize: 24 }} />
+                  </IconButton>
+                </Tooltip>
               </Stack>
-            </Toolbar>
-          </Container>
-        </AppBar>
+            </Box>
 
-        {/* Dashboard Content */}
-        <Container maxWidth="lg" sx={{ py: 6 }}>
-          <Grid container spacing={4}>
-            
-            {/* User Profile Card */}
-            <Grid item xs={12} md={4}>
-              <Card sx={{ height: '100%', border: '1px solid rgba(255, 255, 255, 0.08)' }}>
-                <CardContent sx={{ p: 4, textAlign: 'center' }}>
-                  <Box sx={{
-                    width: 80, height: 80, borderRadius: '50%',
-                    bgcolor: 'rgba(0, 176, 255, 0.1)', color: '#00b0ff',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    mx: 'auto', mb: 3
-                  }}>
-                    <Person sx={{ fontSize: 45 }} />
-                  </Box>
-                  <Typography variant="h5" gutterBottom sx={{ fontWeight: 700 }}>
-                    {user.fullName || 'Tên người dùng'}
-                  </Typography>
-                  <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
-                    {user.email || 'email@example.com'}
-                  </Typography>
+            <Divider sx={{ my: 3.5, borderColor: 'rgba(27, 94, 32, 0.08)' }} />
 
-                  <Divider sx={{ my: 2, bgcolor: 'rgba(255,255,255,0.05)' }} />
-
-                  <Box sx={{ mt: 2 }}>
-                    <Typography variant="caption" display="block" color="text.secondary" sx={{ mb: 1, textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                      Vai trò tài khoản
-                    </Typography>
-                    <Chip 
-                      icon={badge.icon}
-                      label={badge.label} 
-                      color={badge.color} 
-                      sx={{ fontWeight: 600, px: 1 }}
-                    />
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            {/* Actions Panel */}
-            <Grid item xs={12} md={8}>
-              <Paper elevation={0} sx={{ p: 4, height: '100%', bgcolor: '#112240', borderRadius: 4, border: '1px solid rgba(255, 255, 255, 0.05)' }}>
-                <Typography variant="h5" gutterBottom sx={{ fontWeight: 700, mb: 3 }}>
-                  Chào mừng quay trở lại!
-                </Typography>
-                <Typography variant="body2" color="text.secondary" paragraph>
-                  Dưới đây là các chức năng được phân quyền phù hợp cho nhóm tài khoản của bạn trên hệ thống FruitChain.
-                </Typography>
-
-                <Divider sx={{ my: 3, bgcolor: 'rgba(255,255,255,0.05)' }} />
-
-                <Grid container spacing={3} sx={{ mt: 1 }}>
-                  {actions.length > 0 ? (
-                    actions.map((act, index) => (
-                      <Grid item xs={12} sm={6} key={index}>
-                        <Card 
-                          onClick={() => act.path && navigate(act.path)}
-                          sx={{ 
-                            height: '100%',
-                            cursor: 'pointer',
-                            '&:hover': {
-                              transform: 'translateY(-2px)',
-                              borderColor: 'primary.main'
-                            } 
-                          }}
-                        >
-                          <CardContent sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
-                            <Box sx={{ p: 1, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 2 }}>
-                              {act.icon}
-                            </Box>
-                            <Box>
-                              <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
-                                {act.title}
-                              </Typography>
-                              <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-                                {act.desc}
-                              </Typography>
-                            </Box>
-                          </CardContent>
-                        </Card>
-                      </Grid>
-                    ))
-                  ) : (
-                    <Grid item xs={12}>
-                      <Typography variant="body2" color="text.secondary" align="center">
-                        Tài khoản này chưa được cấu hình phân hệ nghiệp vụ trực tuyến.
-                      </Typography>
-                    </Grid>
-                  )}
-                </Grid>
-
-                {user.role?.toLowerCase() === 'admin' && (
-                  <Box sx={{ mt: 4, p: 2, bgcolor: 'rgba(46, 125, 50, 0.1)', borderRadius: 2, border: '1px solid rgba(46, 125, 50, 0.2)' }}>
-                    <Typography variant="body2" color="success.light">
-                      💡 <b>Mẹo cho Admin:</b> Bạn có quyền tối cao quản lý người dùng và danh mục loại hoa quả. Hãy truy cập cơ sở dữ liệu hoặc API Swagger để xem toàn diện lịch sử thay đổi.
-                    </Typography>
-                  </Box>
-                )}
-              </Paper>
-            </Grid>
-
-          </Grid>
-        </Container>
-
-        {/* Footer */}
-        <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0b172a', textAlign: 'center' }}>
-          <Container maxWidth="lg">
-            <Typography variant="body2" color="text.secondary">
-              © {new Date().getFullYear()} FruitChain Platform. Cổng quản trị chuỗi cung ứng.
+            {/* Quick Actions Panel Cards */}
+            <Typography variant="h6" sx={{ fontWeight: 800, mb: 3, color: 'text.primary', fontFamily: "'Lexend', sans-serif", textAlign: 'left' }}>
+              Bảng điều khiển nhanh
             </Typography>
-          </Container>
-        </Box>
+            <Grid container spacing={3}>
+              {actions.length > 0 ? (
+                actions.map((act, index) => {
+                  return (
+                    <Grid item xs={12} sm={6} md={3} key={index} sx={{ display: 'flex' }}>
+                      <Card 
+                        onClick={() => act.path && navigate(act.path)}
+                        sx={{ 
+                          width: '100%',
+                          height: 120,
+                          display: 'flex',
+                          flexDirection: 'column',
+                          justifyContent: 'center',
+                          cursor: 'pointer',
+                          borderRadius: '20px',
+                          border: '1px solid rgba(27, 94, 32, 0.08)',
+                          transition: 'all 0.3s cubic-bezier(0.165, 0.84, 0.44, 1)',
+                          '&:hover': {
+                            transform: 'translateY(-4px)',
+                            boxShadow: '0 20px 40px -15px rgba(27, 94, 32, 0.12)',
+                            borderColor: 'primary.main'
+                          } 
+                        }}
+                      >
+                        <CardContent sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: 2, flexGrow: 1 }}>
+                          <Box sx={{ 
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            p: 1, 
+                            bgcolor: 'rgba(27, 94, 32, 0.06)', 
+                            color: 'primary.main',
+                            borderRadius: '12px',
+                            flexShrink: 0
+                          }}>
+                            {act.icon}
+                          </Box>
+                          <Box sx={{ textAlign: 'left', minWidth: 0 }}>
+                            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: 'text.primary', fontSize: '0.85rem', lineHeight: 1.2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                              {act.title}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ mt: 0.5, fontWeight: 500, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontSize: '0.7rem' }}>
+                              {act.desc}
+                            </Typography>
+                          </Box>
+                        </CardContent>
+                      </Card>
+                    </Grid>
+                  );
+                })
+              ) : (
+                <Grid item xs={12}>
+                  <Typography variant="body2" color="text.secondary" align="center">
+                    Tài khoản này chưa được cấu hình phân hệ nghiệp vụ trực tuyến.
+                  </Typography>
+                </Grid>
+              )}
+            </Grid>
 
+            {user.role?.toLowerCase() === 'admin' && (
+              <Box sx={{ mt: 4, p: 2.5, bgcolor: 'rgba(27, 94, 32, 0.04)', borderRadius: 3, border: '1px solid rgba(27, 94, 32, 0.1)' }}>
+                <Typography variant="body2" color="primary.main" sx={{ fontWeight: 600, textAlign: 'left' }}>
+                  💡 <b>Mẹo cho Admin:</b> Bạn có quyền tối cao quản lý người dùng và danh mục loại hoa quả. Hãy truy cập cơ sở dữ liệu hoặc API Swagger để xem toàn diện lịch sử thay đổi.
+                </Typography>
+              </Box>
+            )}
+          </Box>
+
+          {/* Footer inside Main Panel */}
+          <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', textAlign: 'center' }}>
+            <Container maxWidth="lg">
+              <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 600 }}>
+                © 2026 FruitChain Platform. Cổng quản trị chuỗi cung ứng.
+              </Typography>
+            </Container>
+          </Box>
+        </Box>
       </Box>
     </ThemeProvider>
   );

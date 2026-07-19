@@ -22,36 +22,69 @@ import {
   Lock,
   Visibility,
   VisibilityOff,
-  AccountTree,
   ArrowBack
 } from '@mui/icons-material';
 import API from '../services/api';
 
-// Re-use the same styling theme
+// Create a light theme that matches the Landing page's organic design
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
-      main: '#2e7d32', // Forest Green
-      light: '#4caf50',
-      dark: '#1b5e20',
+      main: '#1b5e20', // Forest Green
+      light: '#2e7d32',
+      dark: '#0e3a0e',
     },
     secondary: {
-      main: '#00b0ff', // Vivid Blue for Blockchain/AI
-      light: '#33c9dc',
-      dark: '#005b9f',
+      main: '#ff9800', // Fruit Orange
+      light: '#ffb74d',
+      dark: '#f57c00',
     },
     background: {
-      default: '#0a192f', // Deep dark blue-gray
-      paper: '#112240', // Lighter container bg
+      default: '#fcfdf9', // Organic light cream
+      paper: '#ffffff',
     },
     text: {
-      primary: '#f8fafc',
-      secondary: '#94a3b8',
+      primary: '#1e293b',
+      secondary: '#64748b',
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: "'Lexend', 'Inter', sans-serif",
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 30,
+          textTransform: 'none',
+          fontWeight: 700,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+          },
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-root': {
+            borderRadius: 16,
+            backgroundColor: 'rgba(255, 255, 255, 0.6)',
+            '& fieldset': {
+              borderColor: 'rgba(27, 94, 32, 0.12)',
+            },
+            '&:hover fieldset': {
+              borderColor: '#1b5e20',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#1b5e20',
+            },
+          },
+        },
+      },
+    },
   },
 });
 
@@ -131,47 +164,114 @@ function Login() {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        background: 'radial-gradient(circle at 50% 50%, rgba(0, 176, 255, 0.1) 0%, rgba(10, 25, 47, 0) 70%)',
-        py: 4
+        backgroundImage: "linear-gradient(rgba(254, 252, 245, 0.9), rgba(254, 252, 245, 0.9)), url('/hero_background.png')",
+        backgroundSize: 'cover',
+        backgroundPosition: 'center',
+        backgroundAttachment: 'fixed',
+        py: 6,
+        position: 'relative',
+        overflow: 'hidden'
       }}>
-        <Container maxWidth="xs">
+        {/* Subtle background glow decoration */}
+        <Box sx={{
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '600px',
+          height: '600px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(200, 230, 201, 0.25) 0%, rgba(200, 230, 201, 0) 70%)',
+          filter: 'blur(100px)',
+          zIndex: 1,
+          pointerEvents: 'none'
+        }} />
+
+        {/* Dotted grids decorations */}
+        <Box sx={{
+          position: 'absolute',
+          left: '5%',
+          top: '15%',
+          width: '120px',
+          height: '240px',
+          backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.15) 1.5px, transparent 1.5px)',
+          backgroundSize: '18px 18px',
+          zIndex: 1,
+          display: { xs: 'none', md: 'block' }
+        }} />
+        <Box sx={{
+          position: 'absolute',
+          right: '5%',
+          bottom: '15%',
+          width: '120px',
+          height: '240px',
+          backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.15) 1.5px, transparent 1.5px)',
+          backgroundSize: '18px 18px',
+          zIndex: 1,
+          display: { xs: 'none', md: 'block' }
+        }} />
+
+        <Container maxWidth="xs" sx={{ zIndex: 2, position: 'relative' }}>
           
           {/* Back button */}
           <Button 
             startIcon={<ArrowBack />} 
             onClick={() => navigate('/')} 
-            sx={{ mb: 2, color: 'text.secondary' }}
+            sx={{ 
+              mb: 3, 
+              color: 'text.secondary',
+              fontWeight: 700,
+              fontSize: '0.9rem',
+              '&:hover': {
+                color: 'primary.main',
+                background: 'rgba(27, 94, 32, 0.04)',
+                transform: 'translateX(-4px)'
+              }
+            }}
           >
             Quay lại trang chủ
           </Button>
 
-          <Card sx={{ border: '1px solid rgba(255, 255, 255, 0.08)', borderRadius: 4 }}>
+          <Card sx={{ 
+            border: '1px solid rgba(27, 94, 32, 0.08)', 
+            borderRadius: '24px',
+            background: 'rgba(255, 255, 255, 0.85)',
+            backdropFilter: 'blur(16px)',
+            boxShadow: '0 20px 40px -15px rgba(27, 94, 32, 0.08)',
+          }}>
             <CardContent sx={{ p: 4 }}>
               
               {/* Header Title */}
               <Box sx={{ textAlign: 'center', mb: 4 }}>
-                <Stack direction="row" spacing={1} justifyContent="center" alignItems="center" sx={{ mb: 2 }}>
-                  <AccountTree sx={{ color: '#00b0ff', fontSize: 32 }} />
-                  <Typography variant="h5" sx={{ fontWeight: 800, letterSpacing: '0.05em' }}>
-                    FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                  </Typography>
-                </Stack>
-                <Typography variant="h6" sx={{ fontWeight: 600, color: 'text.primary' }}>
+                <Box
+                  component="img"
+                  src="/logo.png"
+                  alt="FruitChain Logo"
+                  sx={{
+                    height: { xs: 44, sm: 50 },
+                    width: 'auto',
+                    objectFit: 'contain',
+                    mb: 2.5,
+                    mx: 'auto',
+                    display: 'block'
+                  }}
+                />
+                <Typography variant="h5" sx={{ fontWeight: 800, color: 'primary.main', mb: 1, fontFamily: "'Lexend', sans-serif" }}>
                   Đăng nhập Hệ thống
                 </Typography>
-                <Typography variant="body2" color="text.secondary">
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
                   Nhập tài khoản để quản trị chuỗi cung ứng
                 </Typography>
               </Box>
 
               {/* Feedback Alerts */}
               {errorMsg && (
-                <Alert severity="error" sx={{ mb: 3, borderRadius: 2 }}>
+                <Alert severity="error" sx={{ mb: 3, borderRadius: '12px', fontWeight: 600 }}>
                   {errorMsg}
                 </Alert>
               )}
               {successMsg && (
-                <Alert severity="success" sx={{ mb: 3, borderRadius: 2 }}>
+                <Alert severity="success" sx={{ mb: 3, borderRadius: '12px', fontWeight: 600 }}>
                   {successMsg}
                 </Alert>
               )}
@@ -190,7 +290,7 @@ function Login() {
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <Email color="action" />
+                          <Email sx={{ color: 'primary.main' }} />
                         </InputAdornment>
                       ),
                     }}
@@ -206,7 +306,7 @@ function Login() {
                     InputProps={{
                       startAdornment: (
                         <InputAdornment position="start">
-                          <Lock color="action" />
+                          <Lock sx={{ color: 'primary.main' }} />
                         </InputAdornment>
                       ),
                       endAdornment: (
@@ -225,11 +325,20 @@ function Login() {
                   <Button
                     type="submit"
                     variant="contained"
-                    color="secondary"
                     size="large"
                     fullWidth
                     disabled={loading}
-                    sx={{ py: 1.5, fontSize: '1rem' }}
+                    sx={{ 
+                      py: 1.75, 
+                      fontSize: '1rem',
+                      bgcolor: '#ff9800',
+                      color: '#ffffff',
+                      boxShadow: '0 4px 14px rgba(255, 152, 0, 0.4)',
+                      '&:hover': {
+                        bgcolor: '#f57c00',
+                        boxShadow: '0 6px 20px rgba(255, 152, 0, 0.6)'
+                      }
+                    }}
                   >
                     {loading ? (
                       <CircularProgress size={24} color="inherit" />
@@ -240,10 +349,18 @@ function Login() {
                 </Stack>
               </form>
 
-              {/* Development note */}
-              <Box sx={{ mt: 3, p: 2, bgcolor: 'rgba(255,255,255,0.03)', borderRadius: 2, border: '1px dashed rgba(255,255,255,0.08)' }}>
-                <Typography variant="caption" display="block" color="text.secondary" align="center">
-                  <b>Tài khoản thử nghiệm Admin:</b> admin@example.com / 123456
+              {/* Register link */}
+              <Box sx={{ mt: 3, textAlign: 'center' }}>
+                <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 500 }}>
+                  Chưa có tài khoản?{' '}
+                  <Button 
+                    variant="text" 
+                    color="primary" 
+                    onClick={() => navigate('/register')}
+                    sx={{ p: 0, minWidth: 'auto', fontWeight: 700, textTransform: 'none', '&:hover': { background: 'transparent', textDecoration: 'underline' } }}
+                  >
+                    Đăng ký ngay
+                  </Button>
                 </Typography>
               </Box>
 

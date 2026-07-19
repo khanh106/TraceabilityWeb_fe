@@ -33,7 +33,8 @@ import {
   Chip,
   Tabs,
   Tab,
-  CircularProgress
+  CircularProgress,
+  Avatar
 } from '@mui/material';
 import {
   AccountTree,
@@ -49,36 +50,99 @@ import {
   HourglassEmpty,
   Verified,
   CloudUpload,
-  AccountBalanceWallet
+  AccountBalanceWallet,
+  Info,
+  Close
 } from '@mui/icons-material';
 import API from '../services/api';
 import { ethers } from 'ethers';
 
 // Theme configuration matching other pages
+// Create a light theme that matches the Landing and Login pages
+// Create a light theme that matches the Landing and Login pages
+// Create a dark theme that matches the main Dashboard page
+// Light Organic Theme matching the Landing Page
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
-      main: '#2e7d32', // Forest Green
-      light: '#4caf50',
-      dark: '#1b5e20',
+      main: '#1b5e20', // Forest Green
+      light: '#2e7d32',
+      dark: '#0e3a0e',
     },
     secondary: {
-      main: '#00b0ff', // Vivid Blue
-      light: '#33c9dc',
-      dark: '#005b9f',
+      main: '#ff9800', // Fruit Orange
+      light: '#ffb74d',
+      dark: '#f57c00',
     },
     background: {
-      default: '#0a192f', // Deep dark blue-gray
-      paper: '#112240', // Lighter container bg
+      default: '#f5f7f2', // Pale cream green
+      paper: '#ffffff', // Clean white
     },
     text: {
-      primary: '#f8fafc',
-      secondary: '#94a3b8',
+      primary: '#1e293b',
+      secondary: '#64748b',
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Lexend", "Inter", sans-serif',
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          textTransform: 'none',
+          fontWeight: 700,
+          transition: 'all 0.3s ease',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 4px 20px -5px rgba(0, 0, 0, 0.03)',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 4px 20px -5px rgba(0, 0, 0, 0.03)',
+        },
+      },
+    },
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#f1f5f0',
+          '& .MuiTableCell-head': {
+            color: '#1b5e20',
+            fontWeight: 800,
+            textTransform: 'uppercase',
+            fontSize: '0.75rem',
+            letterSpacing: '0.05em'
+          }
+        }
+      }
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottom: '1px solid rgba(27, 94, 32, 0.05)',
+          padding: '16px',
+          color: '#1e293b'
+        }
+      }
+    }
   },
 });
 
@@ -108,6 +172,17 @@ function EnterpriseDashboard() {
   });
 
   const [walletAddress, setWalletAddress] = useState('');
+
+  // Enterprise profile states
+  const [openEnterpriseDetail, setOpenEnterpriseDetail] = useState(false);
+  const [enterpriseDetailData, setEnterpriseDetailData] = useState(null);
+  const [loadingEnterpriseDetail, setLoadingEnterpriseDetail] = useState(false);
+  const [enterpriseAvatar, setEnterpriseAvatar] = useState('');
+
+  // Farmer detail states
+  const [openFarmerDetail, setOpenFarmerDetail] = useState(false);
+  const [farmerDetailData, setFarmerDetailData] = useState(null);
+  const [loadingFarmerDetail, setLoadingFarmerDetail] = useState(false);
 
   // Smart Contract & Hashing config
   const CONTRACT_ADDRESS = "0xFD0293115Dd530D42Af8C0AE196Cac8838673fE5";
@@ -144,6 +219,11 @@ function EnterpriseDashboard() {
         return;
       }
       setUser(u);
+
+      const storedAvatar = localStorage.getItem(`user_avatar_${u.id}`);
+      if (storedAvatar) {
+        setEnterpriseAvatar(storedAvatar);
+      }
 
       // Load initial data
       loadDashboardData();
@@ -225,6 +305,37 @@ function EnterpriseDashboard() {
       showSnackbar('Không thể tải dữ liệu lô hàng, mã QR hoặc lịch sử blockchain.', 'error');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleOpenEnterpriseDetail = async () => {
+    setLoadingEnterpriseDetail(true);
+    setOpenEnterpriseDetail(true);
+    try {
+      const response = await API.get(`/api/users/${user.id}/detail`);
+      setEnterpriseDetailData(response.data);
+    } catch (err) {
+      console.error(err);
+      showSnackbar('Không thể tải thông tin chi tiết doanh nghiệp.', 'error');
+      setOpenEnterpriseDetail(false);
+    } finally {
+      setLoadingEnterpriseDetail(false);
+    }
+  };
+
+  const handleOpenFarmerDetail = async (farmerId) => {
+    if (!farmerId) return;
+    setLoadingFarmerDetail(true);
+    setOpenFarmerDetail(true);
+    try {
+      const response = await API.get(`/api/users/${farmerId}/detail`);
+      setFarmerDetailData(response.data);
+    } catch (err) {
+      console.error(err);
+      showSnackbar('Không thể tải thông tin chi tiết tài khoản nông dân.', 'error');
+      setOpenFarmerDetail(false);
+    } finally {
+      setLoadingFarmerDetail(false);
     }
   };
 
@@ -492,54 +603,105 @@ function EnterpriseDashboard() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      <Box sx={{ 
+        minHeight: '100vh', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        bgcolor: 'background.default',
+        position: 'relative'
+      }}>
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(27, 94, 32, 0.06) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(27, 94, 32, 0.06) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
         
         {/* Navigation Header */}
-        <AppBar position="static" elevation={0} sx={{ background: '#112240', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+        <AppBar position="static" elevation={0} sx={{ bgcolor: '#2e7d32', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', color: '#ffffff', zIndex: 10 }}>
           <Container maxWidth="lg">
             <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 0 } }}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <AccountTree sx={{ color: '#00b0ff', fontSize: 26 }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '0.05em', cursor: 'pointer' }} onClick={() => navigate('/dashboard')}>
-                  FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                </Typography>
-                <Divider orientation="vertical" flexItem sx={{ mx: 2, bgcolor: 'rgba(255,255,255,0.1)' }} />
-                <Typography variant="subtitle1" sx={{ color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
-                  Phân hệ Doanh nghiệp
-                </Typography>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
+                <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: 40, width: 'auto', filter: 'brightness(0) invert(1)' }} />
               </Stack>
-              <Stack direction="row" spacing={2} alignItems="center">
-                {walletAddress ? (
-                  <Chip
-                    icon={<AccountBalanceWallet style={{ color: '#4ade80' }} />}
-                    label={`Đã kết nối: ${walletAddress.substring(0, 6)}...${walletAddress.substring(walletAddress.length - 4)}`}
-                    color="success"
-                    variant="outlined"
-                    sx={{ fontWeight: 600, borderColor: '#2e7d32' }}
-                  />
-                ) : (
-                  <Button
-                    variant="outlined"
-                    color="secondary"
-                    size="small"
-                    startIcon={<AccountBalanceWallet />}
-                    onClick={connectWallet}
-                    sx={{ borderRadius: 1.5, textTransform: 'none', fontWeight: 600 }}
-                  >
-                    Kết nối ví MetaMask
-                  </Button>
-                )}
-                
-                <Button 
-                  variant="text" 
-                  color="inherit" 
-                  startIcon={<ArrowBack />} 
-                  onClick={() => navigate('/dashboard')}
-                  sx={{ color: '#94a3b8' }}
-                >
-                  Quay lại Dashboard
-                </Button>
-              </Stack>
+              <Button 
+                variant="text" 
+                color="inherit" 
+                startIcon={<ArrowBack sx={{ color: '#ffffff' }} />} 
+                onClick={() => navigate('/dashboard')}
+                sx={{ color: '#ffffff', fontWeight: 700, textTransform: 'none', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.08)' } }}
+              >
+                Quay lại Dashboard
+              </Button>
             </Toolbar>
           </Container>
         </AppBar>
@@ -557,13 +719,58 @@ function EnterpriseDashboard() {
                 Tiếp nhận các lô hàng nông sản sạch đã được phê duyệt, thực hiện dán tem truy xuất nguồn gốc và phân phối ra thị trường.
               </Typography>
             </Box>
-            <IconButton onClick={loadDashboardData} disabled={loading} color="inherit" sx={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+            <IconButton onClick={loadDashboardData} disabled={loading} color="inherit" sx={{ border: '1px solid rgba(27, 94, 32, 0.08)' }}>
               <Refresh />
             </IconButton>
           </Box>
 
+          {/* Dashboard Stats */}
+          <Grid container spacing={3} sx={{ mb: 5 }} className="fade-in-up-anim">
+            {[
+              { label: 'Lô Quả Tiếp Nhận', value: batches.length, color: 'secondary.main', icon: <AccountTree /> },
+              { label: 'Chờ Đóng Gói', value: pendingPackBatches.length, color: '#ffb74d', icon: <HourglassEmpty /> },
+              { label: 'Mã QR Đã Dán', value: qrcodes.length, color: '#4caf50', icon: <QrCode /> },
+              { label: 'Giao Dịch Blockchain', value: blockchainTxs.length, color: '#81c784', icon: <Verified /> }
+            ].map((stat, idx) => (
+              <Grid item xs={12} sm={6} md={3} key={idx}>
+                <Card 
+                  sx={{ 
+                    border: '1px solid rgba(27, 94, 32, 0.08)', 
+                    bgcolor: 'background.paper', 
+                    borderRadius: 3, 
+                    transition: 'all 0.3s ease', 
+                    '&:hover': { transform: 'translateY(-3px)', borderColor: stat.color, boxShadow: `0 10px 20px -10px ${stat.color}33` } 
+                  }}
+                >
+                  <CardContent sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', p: 3 }}>
+                    <Box>
+                      <Typography variant="body2" color="text.secondary" sx={{ fontWeight: 700, mb: 1, textTransform: 'uppercase', letterSpacing: '0.05em', fontSize: '0.75rem' }}>
+                        {stat.label}
+                      </Typography>
+                      <Typography variant="h4" sx={{ fontWeight: 800 }}>
+                        {stat.value}
+                      </Typography>
+                    </Box>
+                    <Box 
+                      sx={{ 
+                        p: 1.5, 
+                        borderRadius: 2.5, 
+                        bgcolor: 'rgba(27, 94, 32, 0.03)', 
+                        border: '1px solid rgba(27, 94, 32, 0.08)',
+                        color: stat.color, 
+                        display: 'flex' 
+                      }}
+                    >
+                      {stat.icon}
+                    </Box>
+                  </CardContent>
+                </Card>
+              </Grid>
+            ))}
+          </Grid>
+
           {/* Navigation Tabs */}
-          <Box sx={{ borderBottom: 1, borderColor: 'rgba(255, 255, 255, 0.08)', mb: 3 }}>
+          <Box sx={{ borderBottom: 1, borderColor: 'rgba(27, 94, 32, 0.08)', mb: 3 }}>
             <Tabs 
               value={activeTab} 
               onChange={handleTabChange} 
@@ -594,18 +801,19 @@ function EnterpriseDashboard() {
           {/* Tab Panels */}
           {activeTab === 0 ? (
             /* Pending Packaging Table */
-            <Card sx={{ border: '1px solid rgba(255, 255, 255, 0.08)', bgcolor: '#112240', borderRadius: 3 }}>
+            <Card sx={{ border: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', borderRadius: 3 }}>
               <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'transparent' }}>
                 <Table sx={{ minWidth: 650 }}>
-                  <TableHead sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
+                  <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.01)' }}>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Mã lô hàng</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Loại quả</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Trang trại</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Sản lượng</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Ngày trồng</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Trạng thái</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)', pr: 4 }}>Đóng gói</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Mã lô hàng</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Loại quả</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Trang trại</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Nông dân</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Sản lượng</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Ngày trồng</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Trạng thái</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pr: 4 }}>Đóng gói</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -614,16 +822,27 @@ function EnterpriseDashboard() {
                         <TableRow 
                           key={batch.batchId}
                           sx={{ 
-                            '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
-                            '& td': { borderBottom: '1px solid rgba(255,255,255,0.05)' }
+                            '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.01)' },
+                            '& td': { borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }
                           }}
                         >
                           <TableCell sx={{ color: 'secondary.light', fontWeight: 700 }}>
                             {batch.batchCode}
                           </TableCell>
-                          <TableCell sx={{ color: '#f8fafc', fontWeight: 600 }}>{batch.fruitName}</TableCell>
+                          <TableCell sx={{ color: 'text.primary', fontWeight: 600 }}>{batch.fruitName}</TableCell>
                           <TableCell sx={{ color: 'text.secondary' }}>{batch.farmName}</TableCell>
-                          <TableCell sx={{ color: '#f8fafc' }}>
+                          <TableCell sx={{ color: 'secondary.main', fontWeight: 600 }}>
+                            <Button
+                              variant="text"
+                              color="primary"
+                              size="small"
+                              onClick={() => handleOpenFarmerDetail(batch.farmerId)}
+                              sx={{ textTransform: 'none', fontWeight: 600, p: 0 }}
+                            >
+                              {batch.farmerName}
+                            </Button>
+                          </TableCell>
+                          <TableCell sx={{ color: 'text.primary' }}>
                             {batch.quantity} {batch.unit}
                           </TableCell>
                           <TableCell sx={{ color: 'text.secondary' }}>
@@ -660,18 +879,19 @@ function EnterpriseDashboard() {
             </Card>
           ) : (
             /* Packed Batches Table */
-            <Card sx={{ border: '1px solid rgba(255, 255, 255, 0.08)', bgcolor: '#112240', borderRadius: 3 }}>
+            <Card sx={{ border: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', borderRadius: 3 }}>
               <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'transparent' }}>
                 <Table sx={{ minWidth: 650 }}>
-                  <TableHead sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
+                  <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.01)' }}>
                     <TableRow>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Mã lô hàng</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Loại quả</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Trang trại</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Sản lượng</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Ngày đóng gói</TableCell>
-                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Blockchain</TableCell>
-                      <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)', pr: 4 }}>Nhãn QR</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Mã lô hàng</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Loại quả</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Trang trại</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Nông dân</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Sản lượng</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Ngày đóng gói</TableCell>
+                      <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Blockchain</TableCell>
+                      <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pr: 4 }}>Nhãn QR</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -682,16 +902,27 @@ function EnterpriseDashboard() {
                         <TableRow 
                           key={batch.batchId}
                           sx={{ 
-                            '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
-                            '& td': { borderBottom: '1px solid rgba(255,255,255,0.05)' }
+                            '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.01)' },
+                            '& td': { borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }
                           }}
                         >
                           <TableCell sx={{ color: 'secondary.light', fontWeight: 700 }}>
                             {batch.batchCode}
                           </TableCell>
-                          <TableCell sx={{ color: '#f8fafc', fontWeight: 600 }}>{batch.fruitName}</TableCell>
+                          <TableCell sx={{ color: 'text.primary', fontWeight: 600 }}>{batch.fruitName}</TableCell>
                           <TableCell sx={{ color: 'text.secondary' }}>{batch.farmName}</TableCell>
-                          <TableCell sx={{ color: '#f8fafc' }}>
+                          <TableCell sx={{ color: 'secondary.main', fontWeight: 600 }}>
+                            <Button
+                              variant="text"
+                              color="primary"
+                              size="small"
+                              onClick={() => handleOpenFarmerDetail(batch.farmerId)}
+                              sx={{ textTransform: 'none', fontWeight: 600, p: 0 }}
+                            >
+                              {batch.farmerName}
+                            </Button>
+                          </TableCell>
+                          <TableCell sx={{ color: 'text.primary' }}>
                             {batch.quantity} {batch.unit}
                           </TableCell>
                           <TableCell sx={{ color: 'text.secondary' }}>
@@ -770,10 +1001,10 @@ function EnterpriseDashboard() {
           fullWidth
           maxWidth="xs"
           PaperProps={{
-            sx: { bgcolor: '#112240', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 3 }
+            sx: { bgcolor: 'background.paper', border: '1px solid rgba(0, 0, 0, 0.08)', borderRadius: 3 }
           }}
         >
-          <DialogTitle sx={{ borderBottom: '1px solid rgba(255,255,255,0.05)', pb: 2, textAlign: 'center' }}>
+          <DialogTitle sx={{ borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pb: 2, textAlign: 'center' }}>
             <Typography variant="h6" sx={{ fontWeight: 800 }}>
               Tem Truy Xuất Nguồn Gốc
             </Typography>
@@ -814,7 +1045,7 @@ function EnterpriseDashboard() {
                 color="secondary"
                 size="small"
                 endIcon={<OpenInNew />}
-                href={selectedQR.qrcode}
+                href={selectedQR.qrcode?.replace("https://traceability-web-fe.vercel.app", window.location.origin)}
                 target="_blank"
                 sx={{ textTransform: 'none', mb: 3 }}
               >
@@ -822,7 +1053,7 @@ function EnterpriseDashboard() {
               </Button>
             )}
 
-            <Divider sx={{ width: '100%', mb: 3, bgcolor: 'rgba(255,255,255,0.05)' }} />
+            <Divider sx={{ width: '100%', mb: 3, bgcolor: 'rgba(255, 255, 255, 0.03)' }} />
 
             <Stack direction="row" spacing={2} sx={{ width: '100%' }}>
               <Button
@@ -831,7 +1062,7 @@ function EnterpriseDashboard() {
                 fullWidth
                 startIcon={<Download />}
                 onClick={() => handleDownloadQR(selectedQR?.qrimageUrl, selectedQR?.batchCode)}
-                sx={{ borderRadius: 2, fontWeight: 600, borderColor: 'rgba(255,255,255,0.1)' }}
+                sx={{ borderRadius: 2, fontWeight: 600, borderColor: 'rgba(27, 94, 32, 0.08)' }}
               >
                 Tải ảnh
               </Button>
@@ -848,9 +1079,249 @@ function EnterpriseDashboard() {
             </Stack>
           </DialogContent>
           
-          <DialogActions sx={{ p: 2, borderTop: '1px solid rgba(255,255,255,0.05)', justifyContent: 'center' }}>
+          <DialogActions sx={{ p: 2, borderTop: '1px solid rgba(27, 94, 32, 0.08)', justifyContent: 'center' }}>
             <Button onClick={handleCloseQRDialog} color="inherit" sx={{ color: 'text.secondary' }}>
               Đóng lại
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Dialog: Enterprise Info Detail */}
+        <Dialog 
+          open={openEnterpriseDetail} 
+          onClose={() => setOpenEnterpriseDetail(false)}
+          fullWidth
+          maxWidth="sm"
+          PaperProps={{
+            sx: { bgcolor: 'background.paper', border: '1px solid rgba(0, 0, 0, 0.08)', borderRadius: 3 }
+          }}
+        >
+          <DialogTitle sx={{ borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              Thông tin chi tiết doanh nghiệp đóng gói
+            </Typography>
+            <IconButton onClick={() => setOpenEnterpriseDetail(false)} color="inherit" size="small">
+              <Close />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent sx={{ py: 3 }}>
+            {loadingEnterpriseDetail ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6 }}>
+                <CircularProgress color="secondary" size={40} sx={{ mb: 2 }} />
+                <Typography variant="body2" color="text.secondary">Đang nạp thông tin chi tiết...</Typography>
+              </Box>
+            ) : enterpriseDetailData ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                
+                {/* Header Profile */}
+                <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'center', p: 2, bgcolor: 'rgba(255, 255, 255, 0.01)', borderRadius: 3, border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                  <Avatar 
+                    src={enterpriseAvatar || `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(user.email || '')}`}
+                    sx={{ width: 70, height: 70, bgcolor: 'rgba(255, 255, 255, 0.03)', border: '2px solid rgba(27, 94, 32, 0.15)' }}
+                  />
+                  <Box>
+                    <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                      {enterpriseDetailData.fullName}
+                    </Typography>
+                    <Chip label="Doanh nghiệp đóng gói" size="small" color="secondary" sx={{ mt: 0.5, mb: 1, fontWeight: 600 }} />
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                      Email: {enterpriseDetailData.email}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      SĐT: {enterpriseDetailData.phone || 'Chưa cung cấp'}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* Grid stats */}
+                <Grid container spacing={2}>
+                  <Grid item xs={6}>
+                    <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.01)', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                      <Typography variant="caption" color="text.secondary" display="block">LÔ HÀNG TRÊN BLOCKCHAIN</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5, color: 'secondary.light' }}>{enterpriseDetailData.totalBlockchain || 0} lô hàng</Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.01)', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                      <Typography variant="caption" color="text.secondary" display="block">TRANG TRẠI CUNG ỨNG</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5, color: 'primary.light' }}>{enterpriseDetailData.farms?.length || 0} trang trại</Typography>
+                    </Paper>
+                  </Grid>
+                </Grid>
+
+                <Divider sx={{ bgcolor: 'rgba(255, 255, 255, 0.03)' }} />
+
+                {/* Linked Farms */}
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    🌾 Danh sách trang trại liên kết cung ứng ({enterpriseDetailData.farms?.length || 0})
+                  </Typography>
+                  {enterpriseDetailData.farms?.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      {enterpriseDetailData.farms.map((f, i) => (
+                        <Box key={i} sx={{ p: 1.5, bgcolor: 'rgba(255, 255, 255, 0.01)', borderRadius: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                          <Box>
+                            <Typography variant="body2" sx={{ fontWeight: 600 }}>{f.farmName}</Typography>
+                            <Typography variant="caption" color="text.secondary">Địa chỉ: {f.address}</Typography>
+                          </Box>
+                          <Chip label={`Chủ: ${f.ownerName}`} size="small" variant="outlined" color="primary" sx={{ fontWeight: 600 }} />
+                        </Box>
+                      ))}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">Chưa ghi nhận liên kết cung ứng với trang trại nào.</Typography>
+                  )}
+                </Box>
+
+              </Box>
+            ) : (
+              <Typography variant="body2" color="text.secondary" align="center">Lỗi tải dữ liệu.</Typography>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(27, 94, 32, 0.08)' }}>
+            <Button variant="contained" color="inherit" onClick={() => setOpenEnterpriseDetail(false)}>
+              Đóng
+            </Button>
+          </DialogActions>
+        </Dialog>
+
+        {/* Dialog: Farmer Info Detail */}
+        <Dialog 
+          open={openFarmerDetail} 
+          onClose={() => setOpenFarmerDetail(false)}
+          fullWidth
+          maxWidth="sm"
+          PaperProps={{
+            sx: { bgcolor: 'background.paper', border: '1px solid rgba(0, 0, 0, 0.08)', borderRadius: 3 }
+          }}
+        >
+          <DialogTitle sx={{ borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Typography variant="h6" sx={{ fontWeight: 800 }}>
+              Thông tin chi tiết tài khoản canh tác
+            </Typography>
+            <IconButton onClick={() => setOpenFarmerDetail(false)} color="inherit" size="small">
+              <Close />
+            </IconButton>
+          </DialogTitle>
+          <DialogContent sx={{ py: 3 }}>
+            {loadingFarmerDetail ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', py: 6 }}>
+                <CircularProgress color="primary" size={40} sx={{ mb: 2 }} />
+                <Typography variant="body2" color="text.secondary">Đang nạp thông tin chi tiết...</Typography>
+              </Box>
+            ) : farmerDetailData ? (
+              <Box sx={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                
+                {/* Header Profile */}
+                <Box sx={{ display: 'flex', gap: 2.5, alignItems: 'center', p: 2, bgcolor: 'rgba(255, 255, 255, 0.01)', borderRadius: 3, border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                  <Avatar 
+                    src={`https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(farmerDetailData.email || '')}`}
+                    sx={{ width: 70, height: 70, bgcolor: 'rgba(255, 255, 255, 0.03)', border: '2px solid rgba(27, 94, 32, 0.15)' }}
+                  />
+                  <Box>
+                    <Typography variant="h5" sx={{ fontWeight: 700, color: 'text.primary' }}>
+                      {farmerDetailData.fullName}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 0.5 }}>
+                      Email: {farmerDetailData.email}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      SĐT: {farmerDetailData.phone || 'Chưa cung cấp'}
+                    </Typography>
+                  </Box>
+                </Box>
+
+                {/* Grid stats */}
+                <Grid container spacing={2}>
+                  <Grid item xs={6}>
+                    <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.01)', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                      <Typography variant="caption" color="text.secondary" display="block">TỔNG SỐ LÔ HÀNG ĐÃ XUẤT</Typography>
+                      <Typography variant="h5" sx={{ fontWeight: 800, mt: 0.5, color: 'primary.light' }}>{farmerDetailData.totalBatches} lô hàng</Typography>
+                    </Paper>
+                  </Grid>
+                  <Grid item xs={6}>
+                    <Paper sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.01)', border: '1px solid rgba(27, 94, 32, 0.08)', display: 'flex', flexDirection: 'column', height: '100%', justifyContent: 'space-between' }}>
+                      <Box>
+                        <Typography variant="caption" color="text.secondary" display="block">ĐƠN VỊ KIỂM ĐỊNH (HTX)</Typography>
+                        <Typography variant="subtitle1" sx={{ fontWeight: 700, mt: 0.5, color: 'success.light' }}>
+                          {farmerDetailData.cooperativeName || 'Chưa liên kết'}
+                        </Typography>
+                      </Box>
+                      {farmerDetailData.cooperativeName && (
+                        <Box sx={{ mt: 1 }}>
+                          <Chip 
+                            label={farmerDetailData.cooperativeApproved ? 'Đã duyệt liên kết' : 'Chờ HTX phê duyệt'} 
+                            size="small" 
+                            color={farmerDetailData.cooperativeApproved ? 'success' : 'warning'} 
+                            sx={{ fontWeight: 700, height: 20, fontSize: '0.7rem' }} 
+                          />
+                        </Box>
+                      )}
+                    </Paper>
+                  </Grid>
+                </Grid>
+
+                <Divider sx={{ bgcolor: 'rgba(255, 255, 255, 0.03)' }} />
+
+                {/* Farms */}
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    🌾 Danh sách trang trại sở hữu ({farmerDetailData.farms?.length || 0})
+                  </Typography>
+                  {farmerDetailData.farms?.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      {farmerDetailData.farms.map((f, i) => (
+                        <Box key={i} sx={{ p: 1.5, bgcolor: 'rgba(255, 255, 255, 0.01)', borderRadius: 2, display: 'flex', justifyContent: 'space-between', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600 }}>{f.farmName}</Typography>
+                          <Typography variant="caption" color="text.secondary">{f.address} | Area: {f.area} ha</Typography>
+                        </Box>
+                      ))}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">Chưa đăng ký thông tin trang trại nào.</Typography>
+                  )}
+                </Box>
+
+                {/* Packing enterprises */}
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    🏢 Doanh nghiệp đóng gói liên kết ({farmerDetailData.enterprises?.length || 0})
+                  </Typography>
+                  {farmerDetailData.enterprises?.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                      {farmerDetailData.enterprises.map((e, i) => (
+                        <Chip key={i} label={`${e.fullName} (${e.phone || 'Không có SĐT'})`} color="secondary" variant="outlined" size="small" sx={{ fontWeight: 600 }} />
+                      ))}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">Chưa ghi nhận liên kết với doanh nghiệp nào.</Typography>
+                  )}
+                </Box>
+
+                {/* Fruits */}
+                <Box>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1, display: 'flex', alignItems: 'center', gap: 1 }}>
+                    🍏 Trái cây đang gieo trồng ({farmerDetailData.fruits?.length || 0})
+                  </Typography>
+                  {farmerDetailData.fruits?.length > 0 ? (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+                      {farmerDetailData.fruits.map((fr, i) => (
+                        <Chip key={i} label={fr} color="success" size="small" sx={{ fontWeight: 600 }} />
+                      ))}
+                    </Box>
+                  ) : (
+                    <Typography variant="body2" color="text.secondary">Chưa có thông tin cây trồng nào.</Typography>
+                  )}
+                </Box>
+
+              </Box>
+            ) : (
+              <Typography variant="body2" color="text.secondary" align="center">Lỗi tải dữ liệu.</Typography>
+            )}
+          </DialogContent>
+          <DialogActions sx={{ p: 2.5, borderTop: '1px solid rgba(27, 94, 32, 0.08)' }}>
+            <Button variant="contained" color="inherit" onClick={() => setOpenFarmerDetail(false)}>
+              Đóng
             </Button>
           </DialogActions>
         </Dialog>
@@ -868,7 +1339,7 @@ function EnterpriseDashboard() {
         </Snackbar>
 
         {/* Footer */}
-        <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0b172a', textAlign: 'center' }}>
+        <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', textAlign: 'center' }}>
           <Container maxWidth="lg">
             <Typography variant="body2" color="text.secondary">
               © {new Date().getFullYear()} FruitChain Platform. Cổng quản trị chuỗi cung ứng.

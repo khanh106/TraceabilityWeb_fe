@@ -116,22 +116,22 @@ function ChatWidget({ batchId, fruitName }) {
             width: { xs: 320, sm: 360 },
             height: 480,
             borderRadius: 4,
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            border: '1px solid rgba(27, 94, 32, 0.08)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            bgcolor: '#112240',
+            bgcolor: 'background.paper',
             boxShadow: '0 12px 40px rgba(0,0,0,0.5)'
           }}
         >
           {/* Header */}
-          <Box sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.02)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <Box sx={{ p: 2, bgcolor: 'rgba(27, 94, 32, 0.01)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>
             <Stack direction="row" spacing={1.5} alignItems="center">
               <Avatar sx={{ bgcolor: 'secondary.dark' }}>
                 <SmartToy sx={{ color: 'secondary.light' }} />
               </Avatar>
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: '#f8fafc' }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: 'text.primary' }}>
                   AI Trợ lý nguồn gốc
                 </Typography>
                 <Typography variant="caption" color="success.light" sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
@@ -164,7 +164,7 @@ function ChatWidget({ batchId, fruitName }) {
                     borderRadius: msg.sender === 'user' ? '14px 14px 2px 14px' : '14px 14px 14px 2px',
                     bgcolor: msg.sender === 'user' ? 'primary.dark' : 'rgba(255,255,255,0.04)',
                     border: msg.sender === 'user' ? 'none' : '1px solid rgba(255,255,255,0.05)',
-                    color: '#f8fafc',
+                    color: 'text.primary',
                     boxShadow: '0 2px 5px rgba(0,0,0,0.1)'
                   }}
                 >
@@ -180,7 +180,7 @@ function ChatWidget({ batchId, fruitName }) {
             
             {/* Loading Indicator */}
             {loading && (
-              <Box sx={{ alignSelf: 'flex-start', display: 'flex', gap: 1, alignItems: 'center', bgcolor: 'rgba(255,255,255,0.02)', p: 1.5, borderRadius: 3 }}>
+              <Box sx={{ alignSelf: 'flex-start', display: 'flex', gap: 1, alignItems: 'center', bgcolor: 'rgba(27, 94, 32, 0.01)', p: 1.5, borderRadius: 3 }}>
                 <CircularProgress size={16} color="secondary" />
                 <Typography variant="caption" color="text.secondary">AI đang soạn câu trả lời...</Typography>
               </Box>
@@ -189,7 +189,7 @@ function ChatWidget({ batchId, fruitName }) {
             <div ref={messagesEndRef} />
           </Box>
 
-          <Divider sx={{ bgcolor: 'rgba(255,255,255,0.05)' }} />
+          <Divider sx={{ bgcolor: 'rgba(27, 94, 32, 0.05)' }} />
 
           {/* Input Footer */}
           <Box component="form" onSubmit={handleSend} sx={{ p: 2, bgcolor: 'rgba(0,0,0,0.1)' }}>
@@ -216,8 +216,8 @@ function ChatWidget({ batchId, fruitName }) {
                 ),
                 sx: { 
                   borderRadius: 3, 
-                  bgcolor: '#0a192f',
-                  border: '1px solid rgba(255,255,255,0.05)',
+                  bgcolor: 'background.default',
+                  border: '1px solid rgba(27, 94, 32, 0.08)',
                   '& fieldset': { border: 'none' }
                 }
               }}

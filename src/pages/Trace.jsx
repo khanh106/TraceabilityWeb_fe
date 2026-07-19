@@ -39,30 +39,86 @@ import API from '../services/api';
 import ChatWidget from './ChatWidget';
 
 // Premium public consumer-facing theme
+// Create a light theme that matches the Landing and Login pages
+// Create a light theme that matches the Landing and Login pages
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
-      main: '#2e7d32', // Forest Green
-      light: '#81c784',
-      dark: '#1b5e20',
+      main: '#1b5e20', // Forest Green
+      light: '#2e7d32',
+      dark: '#0e3a0e',
     },
     secondary: {
-      main: '#00b0ff', // Vivid Blue
-      light: '#33c9dc',
-      dark: '#005b9f',
+      main: '#ff9800', // Fruit Orange
+      light: '#ffb74d',
+      dark: '#f57c00',
     },
     background: {
-      default: '#070f1e', // Dark theme slate blue-black
-      paper: '#0f172a', // Lighter container slate
+      default: '#fcfdf9', // Organic light cream
+      paper: '#ffffff',
     },
     text: {
-      primary: '#f8fafc',
-      secondary: '#94a3b8',
+      primary: '#1e293b',
+      secondary: '#64748b',
     },
   },
   typography: {
-    fontFamily: '"Outfit", "Inter", "Roboto", "Helvetica", Arial, sans-serif',
+    fontFamily: "'Lexend', 'Inter', sans-serif",
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 30,
+          textTransform: 'none',
+          fontWeight: 700,
+          transition: 'all 0.3s ease',
+          '&:hover': {
+            transform: 'translateY(-2px)',
+          },
+        },
+      },
+    },
+    MuiTextField: {
+      styleOverrides: {
+        root: {
+          '& .MuiOutlinedInput-root': {
+            borderRadius: 16,
+            backgroundColor: 'rgba(255, 255, 255, 0.6)',
+            '& fieldset': {
+              borderColor: 'rgba(27, 94, 32, 0.12)',
+            },
+            '&:hover fieldset': {
+              borderColor: '#1b5e20',
+            },
+            '&.Mui-focused fieldset': {
+              borderColor: '#1b5e20',
+            },
+          },
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 24,
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 10px 30px -15px rgba(27, 94, 32, 0.05)',
+          background: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(16px)',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 24,
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 10px 30px -15px rgba(27, 94, 32, 0.05)',
+        },
+      },
+    },
   },
 });
 
@@ -148,7 +204,7 @@ function Trace() {
     if (act.includes('bón') || act.includes('phân') || act.includes('dinh dưỡng')) return <Spa sx={{ color: '#fb923c' }} />;
     if (act.includes('gặt') || act.includes('thu hoạch') || act.includes('hái')) return <Agriculture sx={{ color: '#4ade80' }} />;
     if (act.includes('thuốc') || act.includes('phun') || act.includes('diệt')) return <Grass sx={{ color: '#f87171' }} />;
-    return <CalendarToday sx={{ color: '#94a3b8' }} />;
+    return <CalendarToday sx={{ color: 'text.secondary' }} />;
   };
 
   const formatDate = (dateString) => {
@@ -169,7 +225,68 @@ function Trace() {
     return (
       <ThemeProvider theme={theme}>
         <CssBaseline />
-        <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', bgcolor: 'background.default' }}>
+        <Box sx={{ 
+          minHeight: '100vh', 
+          display: 'flex', 
+          flexDirection: 'column', 
+          justifyContent: 'center',
+          alignItems: 'center',
+          backgroundImage: "linear-gradient(rgba(254, 252, 245, 0.96), rgba(254, 252, 245, 0.96)), url('/hero_background.png')", 
+          backgroundSize: 'cover', 
+          backgroundPosition: 'center', 
+          backgroundAttachment: 'fixed',
+          position: 'relative'
+        }}>
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
           <CircularProgress color="primary" size={50} sx={{ mb: 2 }} />
           <Typography variant="body1" color="text.secondary">
             Đang xác thực và tải dữ liệu nguồn gốc lô hàng...
@@ -185,15 +302,12 @@ function Trace() {
         <CssBaseline />
         <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
           {/* Header */}
-          <AppBar position="static" elevation={0} sx={{ background: '#0f172a', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+          <AppBar position="static" elevation={0} sx={{ background: '#0f172a', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>
             <Container maxWidth="md">
               <Toolbar sx={{ justifyContent: 'center' }}>
-                <Stack direction="row" spacing={1} alignItems="center">
-                  <AccountTree sx={{ color: '#00b0ff', fontSize: 26 }} />
-                  <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '0.05em' }}>
-                    FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                  </Typography>
-                </Stack>
+                <Stack direction="row" spacing={1} alignItems="center" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
+      <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: 40, width: 'auto' }} />
+    </Stack>
               </Toolbar>
             </Container>
           </AppBar>
@@ -225,33 +339,100 @@ function Trace() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      <Box sx={{ 
+        minHeight: '100vh', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        backgroundImage: "linear-gradient(rgba(254, 252, 245, 0.90), rgba(254, 252, 245, 0.90)), url('/hero_background.png')", 
+        backgroundSize: 'cover', 
+        backgroundPosition: 'center', 
+        backgroundAttachment: 'fixed',
+        position: 'relative',
+        overflow: 'hidden'
+      }}>
+        {/* Organic Background Blobs */}
+        <Box sx={{
+          position: 'absolute',
+          left: '-10%',
+          top: '-10%',
+          width: '500px',
+          height: '500px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(200, 230, 201, 0.4) 0%, rgba(200, 230, 201, 0) 70%)',
+          filter: 'blur(60px)',
+          zIndex: 0,
+          pointerEvents: 'none'
+        }} />
+        <Box sx={{
+          position: 'absolute',
+          right: '-10%',
+          top: '20%',
+          width: '500px',
+          height: '500px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255, 224, 178, 0.35) 0%, rgba(255, 224, 178, 0) 70%)',
+          filter: 'blur(60px)',
+          zIndex: 0,
+          pointerEvents: 'none'
+        }} />
+        <Box sx={{
+          position: 'absolute',
+          left: '-5%',
+          bottom: '10%',
+          width: '450px',
+          height: '450px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(255, 224, 178, 0.3) 0%, rgba(255, 224, 178, 0) 70%)',
+          filter: 'blur(50px)',
+          zIndex: 0,
+          pointerEvents: 'none'
+        }} />
+        <Box sx={{
+          position: 'absolute',
+          right: '5%',
+          bottom: '-5%',
+          width: '400px',
+          height: '400px',
+          borderRadius: '50%',
+          background: 'radial-gradient(circle, rgba(200, 230, 201, 0.45) 0%, rgba(200, 230, 201, 0) 70%)',
+          filter: 'blur(50px)',
+          zIndex: 0,
+          pointerEvents: 'none'
+        }} />
         
         {/* Header */}
-        <AppBar position="static" elevation={0} sx={{ background: '#0f172a', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+        <AppBar position="static" elevation={0} sx={{ background: 'transparent', borderBottom: '1px solid rgba(46, 125, 50, 0.08)', py: 1, zIndex: 2 }}>
           <Container maxWidth="md">
             <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 1, sm: 2 } }}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <AccountTree sx={{ color: '#00b0ff', fontSize: 26 }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '0.05em' }}>
-                  FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                </Typography>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
+                <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: { xs: 38, sm: 44 }, width: 'auto' }} />
               </Stack>
               <Chip 
-                icon={<Done sx={{ color: '#4ade80 !important' }} />}
+                icon={<Done sx={{ color: '#2e7d32 !important' }} />}
                 label="Chứng nhận sạch 100%" 
                 color="success" 
                 variant="outlined"
                 size="small"
-                sx={{ fontWeight: 600, borderColor: '#2e7d32' }}
+                sx={{ fontWeight: 700, borderColor: '#2e7d32', color: '#2e7d32', bgcolor: 'rgba(46, 125, 50, 0.05)' }}
               />
             </Toolbar>
           </Container>
         </AppBar>
 
         {/* Main Content */}
-        <Container maxWidth="md" sx={{ py: 4, px: { xs: 2, sm: 3 } }}>
+        <Container maxWidth="md" sx={{ py: 4, px: { xs: 2, sm: 3 }, zIndex: 1, position: 'relative' }}>
           
+          {/* Batch Cover Image if available */}
+          {batch.image && (
+            <Box sx={{ mb: 4, width: '100%', height: { xs: 220, sm: 360 }, borderRadius: 4, overflow: 'hidden', border: '1px solid rgba(46, 125, 50, 0.1)', boxShadow: '0 10px 30px -10px rgba(46, 125, 50, 0.15)' }}>
+              <img 
+                src={batch.image} 
+                alt={batch.fruitName} 
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            </Box>
+          )}
+
           {/* Product Hero summary */}
           <Paper 
             elevation={0} 
@@ -259,8 +440,10 @@ function Trace() {
               p: 4, 
               mb: 4, 
               borderRadius: 4, 
-              background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)',
-              border: '1px solid rgba(255,255,255,0.05)',
+              background: 'rgba(255, 255, 255, 0.85)',
+              backdropFilter: 'blur(20px)',
+              border: '1px solid rgba(46, 125, 50, 0.1)',
+              boxShadow: '0 10px 30px -15px rgba(46, 125, 50, 0.08)',
               position: 'relative',
               overflow: 'hidden'
             }}
@@ -278,29 +461,39 @@ function Trace() {
 
             <Grid container spacing={3} sx={{ mt: 1 }}>
               <Grid item xs={12} sm={8}>
-                <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, color: '#f8fafc' }}>
+                <Typography variant="h4" sx={{ fontWeight: 800, mb: 1, color: '#1b5e20' }}>
                   {batch.fruitName}
                 </Typography>
-                <Typography variant="subtitle1" color="secondary.light" sx={{ fontWeight: 700, mb: 3 }}>
+                <Typography variant="subtitle1" color="secondary.dark" sx={{ fontWeight: 700, mb: 3 }}>
                   Mã Lô: {batch.batchCode}
                 </Typography>
                 
                 <Grid container spacing={2}>
                   <Grid item xs={6}>
-                    <Typography variant="caption" display="block" color="text.secondary">Nơi sản xuất</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{batch.farmName}</Typography>
+                    <Typography variant="caption" display="block" color="text.secondary">Trang trại sản xuất</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{batch.farmName}</Typography>
                   </Grid>
                   <Grid item xs={6}>
-                    <Typography variant="caption" display="block" color="text.secondary">Sản lượng gieo</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{batch.quantity} {batch.unit}</Typography>
+                    <Typography variant="caption" display="block" color="text.secondary">Nông dân canh tác</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{batch.farmerName || 'Chưa rõ'}</Typography>
                   </Grid>
+                  <Grid item xs={6} sx={{ mt: 1 }}>
+                    <Typography variant="caption" display="block" color="text.secondary">Số lượng cây</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{batch.quantity} cây</Typography>
+                  </Grid>
+                  <Grid item xs={6} sx={{ mt: 1 }}>
+                    <Typography variant="caption" display="block" color="text.secondary">Sản lượng dự tính</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{batch.unit}</Typography>
+                  </Grid>
+                  {batch.area && (
+                    <Grid item xs={6} sx={{ mt: 1 }}>
+                      <Typography variant="caption" display="block" color="text.secondary">Diện tích canh tác</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{batch.area} m²</Typography>
+                    </Grid>
+                  )}
                   <Grid item xs={6} sx={{ mt: 1 }}>
                     <Typography variant="caption" display="block" color="text.secondary">Ngày gieo giống</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{formatDate(batch.plantDate)}</Typography>
-                  </Grid>
-                  <Grid item xs={6} sx={{ mt: 1 }}>
-                    <Typography variant="caption" display="block" color="text.secondary">Ngày dán QR Code</Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>{qrcode ? formatDate(qrcode.createdAt) : 'Chưa đóng gói'}</Typography>
+                    <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>{formatDate(batch.plantDate)}</Typography>
                   </Grid>
                 </Grid>
               </Grid>
@@ -310,7 +503,8 @@ function Trace() {
                   p: 1.5, 
                   bgcolor: '#ffffff', 
                   borderRadius: 3, 
-                  boxShadow: '0 8px 30px rgba(0,0,0,0.5)',
+                  border: '1px solid rgba(46, 125, 50, 0.12)',
+                  boxShadow: '0 10px 25px -10px rgba(46, 125, 50, 0.15)',
                   width: 140, 
                   height: 140,
                   mb: 1.5
@@ -323,7 +517,7 @@ function Trace() {
                     />
                   ) : (
                     <Box sx={{ width: '100%', height: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', bgcolor: '#f1f5f9' }}>
-                      <QrCode sx={{ color: '#94a3b8', fontSize: 50 }} />
+                      <QrCode sx={{ color: 'text.secondary', fontSize: 50 }} />
                     </Box>
                   )}
                 </Box>
@@ -342,28 +536,29 @@ function Trace() {
                 p: 3,
                 mb: 4,
                 borderRadius: 4,
+                backdropFilter: 'blur(10px)',
                 border: blockchainVerify.isValid 
-                  ? '1px solid rgba(74, 222, 128, 0.2)' 
+                  ? '1px solid rgba(46, 125, 50, 0.15)' 
                   : blockchainVerify.isRpcError
-                    ? '1px solid rgba(251, 146, 60, 0.2)'
-                    : '1px solid rgba(239, 68, 68, 0.2)',
+                    ? '1px solid rgba(255, 152, 0, 0.15)'
+                    : '1px solid rgba(239, 68, 68, 0.15)',
                 background: blockchainVerify.isValid
-                  ? 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(22, 101, 52, 0.05) 100%)'
+                  ? 'rgba(46, 125, 50, 0.04)'
                   : blockchainVerify.isRpcError
-                    ? 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(124, 45, 18, 0.05) 100%)'
-                    : 'linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(153, 27, 27, 0.05) 100%)',
+                    ? 'rgba(255, 152, 0, 0.04)'
+                    : 'rgba(239, 68, 68, 0.04)',
               }}
             >
               <Stack direction="row" spacing={2} alignItems="center" sx={{ mb: 2 }}>
                 {blockchainVerify.isValid ? (
-                  <Verified sx={{ color: '#4ade80', fontSize: 32 }} />
+                  <Verified sx={{ color: '#2e7d32', fontSize: 32 }} />
                 ) : blockchainVerify.isRpcError ? (
-                  <Info sx={{ color: '#fb923c', fontSize: 32 }} />
+                  <Info sx={{ color: '#ff9800', fontSize: 32 }} />
                 ) : (
-                  <Info sx={{ color: '#f87171', fontSize: 32 }} />
+                  <Info sx={{ color: '#d32f2f', fontSize: 32 }} />
                 )}
                 <Box>
-                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: '#f8fafc', letterSpacing: '0.05em' }}>
+                  <Typography variant="subtitle1" sx={{ fontWeight: 800, color: blockchainVerify.isValid ? '#1b5e20' : blockchainVerify.isRpcError ? '#c66900' : '#b91c1c', letterSpacing: '0.05em' }}>
                     {blockchainVerify.isValid 
                       ? 'XÁC THỰC CHUỖI KHỐI THÀNH CÔNG' 
                       : blockchainVerify.isRpcError 
@@ -380,7 +575,7 @@ function Trace() {
                 {blockchainVerify.message}
               </Typography>
 
-              <Divider sx={{ my: 2, bgcolor: 'rgba(255,255,255,0.05)' }} />
+              <Divider sx={{ my: 2, bgcolor: 'rgba(27, 94, 32, 0.05)' }} />
 
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
@@ -391,7 +586,7 @@ function Trace() {
                     href={`https://sepolia.etherscan.io/address/${blockchainVerify.database?.contractAddress || blockchainVerify.blockchain?.contractAddress || '0xFD0293115Dd530D42Af8C0AE196Cac8838673fE5'}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    sx={{ color: 'secondary.light', fontWeight: 600, textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}
+                    sx={{ color: '#c66900', fontWeight: 700, textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}
                   >
                     {blockchainVerify.database?.contractAddress || blockchainVerify.blockchain?.contractAddress || '0xFD0293115Dd530D42Af8C0AE196Cac8838673fE5'}
                   </Typography>
@@ -405,7 +600,7 @@ function Trace() {
                     href={`https://sepolia.etherscan.io/tx/${blockchainVerify.database?.transactionHash}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    sx={{ color: 'secondary.light', fontWeight: 600, textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}
+                    sx={{ color: '#c66900', fontWeight: 700, textDecoration: 'none', wordBreak: 'break-all', '&:hover': { textDecoration: 'underline' } }}
                   >
                     {blockchainVerify.database?.transactionHash}
                   </Typography>
@@ -418,11 +613,12 @@ function Trace() {
                       variant="body2" 
                       sx={{ 
                         fontFamily: 'monospace', 
-                        bgcolor: 'rgba(0,0,0,0.2)', 
+                        bgcolor: 'rgba(0,0,0,0.03)', 
+                        border: '1px solid rgba(0,0,0,0.05)',
                         p: 1.5, 
                         borderRadius: 1.5, 
                         fontSize: '0.8rem', 
-                        color: blockchainVerify.isValid ? '#4ade80' : '#f8fafc',
+                        color: blockchainVerify.isValid ? '#2e7d32' : 'text.primary',
                         wordBreak: 'break-all'
                       }}
                     >
@@ -435,17 +631,17 @@ function Trace() {
                   <>
                     <Grid item xs={6} sm={4}>
                       <Typography variant="caption" display="block" color="text.secondary">Số khối (Block)</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>#{blockchainVerify.blockchain.blockNumber}</Typography>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>#{blockchainVerify.blockchain.blockNumber}</Typography>
                     </Grid>
                     <Grid item xs={6} sm={4}>
                       <Typography variant="caption" display="block" color="text.secondary">Ví xuất bản</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-all' }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, wordBreak: 'break-all', color: 'text.primary' }}>
                         {blockchainVerify.blockchain.publishedBy.substring(0, 6)}...{blockchainVerify.blockchain.publishedBy.substring(blockchainVerify.blockchain.publishedBy.length - 4)}
                       </Typography>
                     </Grid>
                     <Grid item xs={12} sm={4}>
                       <Typography variant="caption" display="block" color="text.secondary">Thời gian xuất bản</Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: 'text.primary' }}>
                         {blockchainVerify.blockchain.publishedAt ? formatDate(blockchainVerify.blockchain.publishedAt) : 'Chưa rõ'}
                       </Typography>
                     </Grid>
@@ -460,8 +656,9 @@ function Trace() {
                 p: 3,
                 mb: 4,
                 borderRadius: 4,
-                border: '1px solid rgba(255, 255, 255, 0.05)',
-                background: 'rgba(255, 255, 255, 0.01)'
+                border: '1px dashed rgba(100, 116, 139, 0.25)',
+                background: 'rgba(248, 250, 252, 0.5)',
+                backdropFilter: 'blur(10px)'
               }}
             >
               <Stack direction="row" spacing={2} alignItems="center">
@@ -479,7 +676,7 @@ function Trace() {
           )}
 
           {/* Interactive Timeline of Fruit Journey */}
-          <Typography variant="h5" sx={{ fontWeight: 800, mb: 4, color: '#f8fafc', display: 'flex', alignItems: 'center', gap: 1.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, mb: 4, color: 'text.primary', display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <AccountTree color="secondary" /> Hành Trình Truy Xuất Nguồn Gốc
           </Typography>
 
@@ -509,7 +706,7 @@ function Trace() {
               </Box>
               
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#f8fafc', mb: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
                   Giai đoạn 1: Gieo giống & Canh tác sạch
                 </Typography>
                 <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
@@ -518,8 +715,8 @@ function Trace() {
 
                 {/* Sub-timeline of logs */}
                 {logs.length > 0 && (
-                  <Paper variant="outlined" sx={{ p: 2, bgcolor: 'rgba(255,255,255,0.01)', borderColor: 'rgba(255,255,255,0.05)', borderRadius: 3 }}>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: 'primary.light', display: 'flex', alignItems: 'center', gap: 1 }}>
+                  <Paper variant="outlined" sx={{ p: 2, bgcolor: 'rgba(255, 255, 255, 0.65)', backdropFilter: 'blur(10px)', borderColor: 'rgba(46, 125, 50, 0.15)', borderRadius: 3 }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 2, color: 'primary.main', display: 'flex', alignItems: 'center', gap: 1 }}>
                       <Timeline fontSize="small" /> Nhật ký chăm sóc nông nghiệp
                     </Typography>
                     <Stack spacing={2}>
@@ -530,7 +727,7 @@ function Trace() {
                           </Box>
                           <Box>
                             <Stack direction="row" alignItems="center" spacing={1}>
-                              <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
+                              <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
                                 {log.activity}
                               </Typography>
                               <Typography variant="caption" color="text.secondary">
@@ -538,9 +735,14 @@ function Trace() {
                               </Typography>
                             </Stack>
                             {log.description && (
-                              <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.2 }}>
+                              <Typography variant="caption" display="block" color="text.secondary" sx={{ mt: 0.2, mb: log.image ? 1 : 0 }}>
                                 {log.description}
                               </Typography>
+                            )}
+                            {log.image && (
+                              <Box sx={{ mt: 1, maxWidth: '100%', borderRadius: 1.5, overflow: 'hidden', border: '1px solid rgba(27, 94, 32, 0.08)' }}>
+                                <img src={log.image} alt={log.activity} style={{ maxHeight: 180, objectFit: 'cover', borderRadius: '6px' }} />
+                              </Box>
                             )}
                           </Box>
                         </Box>
@@ -564,7 +766,7 @@ function Trace() {
               </Box>
               
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#f8fafc', mb: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
                   Giai đoạn 2: Thu hoạch
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
@@ -586,7 +788,7 @@ function Trace() {
               </Box>
               
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#f8fafc', mb: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
                   Giai đoạn 3: Kiểm định chất lượng (Hợp tác xã)
                 </Typography>
 
@@ -601,13 +803,16 @@ function Trace() {
                     <Typography variant="body2" color="text.primary" sx={{ mb: 1 }}>
                       <b>Nhận xét:</b> {inspection.notes || 'Lô hàng được kiểm định đạt tiêu chuẩn an toàn thực phẩm, không tồn dư thuốc bảo vệ thực vật.'}
                     </Typography>
+                    <Typography variant="caption" display="block" color="text.secondary" sx={{ mb: 0.5 }}>
+                      Hợp tác xã kiểm định: <b>{batch.cooperativeName || 'Hợp tác xã liên kết'}</b>
+                    </Typography>
                     <Typography variant="caption" display="block" color="text.secondary">
                       Kiểm định viên phụ trách: <b>{inspection.inspectorName}</b>
                     </Typography>
                   </Box>
                 ) : (
                   <Typography variant="body2" color="text.secondary">
-                    Lô hàng đã được hợp tác xã thẩm định kỹ lưỡng quy trình canh tác và phê duyệt chất lượng đạt tiêu chuẩn an toàn thực phẩm trước khi đưa vào đóng gói.
+                    Lô hàng được <b>{batch.cooperativeName || 'Hợp tác xã quản lý'}</b> thẩm định kỹ lưỡng quy trình canh tác và phê duyệt chất lượng đạt tiêu chuẩn an toàn thực phẩm trước khi đưa vào đóng gói.
                   </Typography>
                 )}
               </Box>
@@ -626,23 +831,23 @@ function Trace() {
               </Box>
               
               <Box sx={{ flexGrow: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: '#f8fafc', mb: 1 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: 'text.primary', mb: 1 }}>
                   Giai đoạn 4: Đóng gói & Dán tem QR Code
                 </Typography>
                 <Typography variant="body2" color="text.secondary">
-                  Doanh nghiệp đóng gói theo quy chuẩn bảo quản hoa quả, tiến hành dán nhãn truy xuất nguồn gốc QR Code chống hàng giả và phân phối tới các siêu thị đối tác.
+                  Doanh nghiệp <b>{batch.enterpriseName || 'đối tác'}</b> thực hiện đóng gói theo quy chuẩn bảo quản hoa quả sạch, dán tem QR Code truy xuất chống hàng giả và phân phối tới thị trường.
                 </Typography>
 
                 {qrcode && (
-                  <Paper sx={{ mt: 2, p: 2, bgcolor: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: 3 }}>
+                  <Paper sx={{ mt: 2, p: 2, bgcolor: 'rgba(255, 255, 255, 0.65)', backdropFilter: 'blur(10px)', border: '1px solid rgba(46, 125, 50, 0.15)', borderRadius: 3 }}>
                     <Stack direction="row" spacing={2} alignItems="center">
                       <Store color="primary" />
                       <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.85rem' }}>
-                          Trạng thái sản phẩm: Thương mại
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, fontSize: '0.85rem', color: 'text.primary' }}>
+                          Doanh nghiệp phân phối: {batch.enterpriseName || 'Đơn vị liên kết'}
                         </Typography>
                         <Typography variant="caption" display="block" color="text.secondary">
-                          Sản phẩm đã có mặt tại kệ hàng phân phối để phục vụ người tiêu dùng.
+                          Sản phẩm thương mại đã được đóng gói và dán mã QR chính thức vào ngày {formatDate(qrcode.createdAt)}.
                         </Typography>
                       </Box>
                     </Stack>
@@ -655,7 +860,7 @@ function Trace() {
         </Container>
 
         {/* Footer */}
-        <Box sx={{ mt: 'auto', py: 4, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#091122', textAlign: 'center' }}>
+        <Box sx={{ mt: 'auto', py: 4, borderTop: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'rgba(255, 255, 255, 0.6)', backdropFilter: 'blur(10px)', textAlign: 'center', zIndex: 1, position: 'relative' }}>
           <Container maxWidth="md">
             <Typography variant="body2" color="text.secondary">
               © {new Date().getFullYear()} FruitChain Platform. Hệ thống truy xuất nguồn gốc chuỗi cung ứng trái cây sạch.

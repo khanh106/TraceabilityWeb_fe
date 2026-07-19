@@ -43,30 +43,91 @@ import {
 import API from '../services/api';
 
 // Theme configuration matching the Dashboard
+// Create a light theme that matches the Landing and Login pages
+// Create a light theme that matches the Landing and Login pages
+// Create a dark theme that matches the main Dashboard page
+// Light Organic Theme matching the Landing Page
 const theme = createTheme({
   palette: {
-    mode: 'dark',
+    mode: 'light',
     primary: {
-      main: '#2e7d32', // Forest Green
-      light: '#4caf50',
-      dark: '#1b5e20',
+      main: '#1b5e20', // Forest Green
+      light: '#2e7d32',
+      dark: '#0e3a0e',
     },
     secondary: {
-      main: '#00b0ff', // Vivid Blue
-      light: '#33c9dc',
-      dark: '#005b9f',
+      main: '#ff9800', // Fruit Orange
+      light: '#ffb74d',
+      dark: '#f57c00',
     },
     background: {
-      default: '#0a192f', // Deep dark blue-gray
-      paper: '#112240', // Lighter container bg
+      default: '#f5f7f2', // Pale cream green
+      paper: '#ffffff', // Clean white
     },
     text: {
-      primary: '#f8fafc',
-      secondary: '#94a3b8',
+      primary: '#1e293b',
+      secondary: '#64748b',
     },
   },
   typography: {
-    fontFamily: '"Inter", "Roboto", "Helvetica", "Arial", sans-serif',
+    fontFamily: '"Lexend", "Inter", sans-serif',
+  },
+  components: {
+    MuiButton: {
+      styleOverrides: {
+        root: {
+          borderRadius: 12,
+          textTransform: 'none',
+          fontWeight: 700,
+          transition: 'all 0.3s ease',
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 4px 20px -5px rgba(0, 0, 0, 0.03)',
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: 20,
+          backgroundImage: 'none',
+          backgroundColor: '#ffffff',
+          border: '1px solid rgba(27, 94, 32, 0.08)',
+          boxShadow: '0 4px 20px -5px rgba(0, 0, 0, 0.03)',
+        },
+      },
+    },
+    MuiTableHead: {
+      styleOverrides: {
+        root: {
+          backgroundColor: '#f1f5f0',
+          '& .MuiTableCell-head': {
+            color: '#1b5e20',
+            fontWeight: 800,
+            textTransform: 'uppercase',
+            fontSize: '0.75rem',
+            letterSpacing: '0.05em'
+          }
+        }
+      }
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderBottom: '1px solid rgba(27, 94, 32, 0.05)',
+          padding: '16px',
+          color: '#1e293b'
+        }
+      }
+    }
   },
 });
 
@@ -254,28 +315,102 @@ function FruitManagement() {
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', bgcolor: 'background.default' }}>
+      <Box sx={{ 
+        minHeight: '100vh', 
+        display: 'flex', 
+        flexDirection: 'column', 
+        bgcolor: 'background.default',
+        position: 'relative'
+      }}>
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(27, 94, 32, 0.06) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(27, 94, 32, 0.06) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      {/* Background Dotted Grids */}
+      <Box sx={{
+        position: 'absolute',
+        left: '2%',
+        top: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
+      <Box sx={{
+        position: 'absolute',
+        right: '2%',
+        bottom: '10%',
+        width: '120px',
+        height: '240px',
+        backgroundImage: 'radial-gradient(rgba(46, 125, 50, 0.1) 1.5px, transparent 1.5px)',
+        backgroundSize: '18px 18px',
+        zIndex: 1,
+        pointerEvents: 'none',
+        display: { xs: 'none', md: 'block' }
+      }} />
         
         {/* Navigation Header */}
-        <AppBar position="static" elevation={0} sx={{ background: '#112240', borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
+        <AppBar position="static" elevation={0} sx={{ bgcolor: '#2e7d32', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', color: '#ffffff', zIndex: 10 }}>
           <Container maxWidth="lg">
             <Toolbar sx={{ justifyContent: 'space-between', px: { xs: 0 } }}>
-              <Stack direction="row" spacing={1} alignItems="center">
-                <AccountTree sx={{ color: '#00b0ff', fontSize: 26 }} />
-                <Typography variant="h6" sx={{ fontWeight: 800, letterSpacing: '0.05em', cursor: 'pointer' }} onClick={() => navigate('/dashboard')}>
-                  FRUIT<span style={{ color: '#00b0ff' }}>CHAIN</span>
-                </Typography>
-                <Divider orientation="vertical" flexItem sx={{ mx: 2, bgcolor: 'rgba(255,255,255,0.1)' }} />
-                <Typography variant="subtitle1" sx={{ color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
-                  Quản lý loại hoa quả
-                </Typography>
+              <Stack direction="row" spacing={1} alignItems="center" sx={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
+                <Box component="img" src="/logo.png" alt="FruitChain Logo" sx={{ height: 40, width: 'auto', filter: 'brightness(0) invert(1)' }} />
               </Stack>
               <Button 
                 variant="text" 
                 color="inherit" 
-                startIcon={<ArrowBack />} 
+                startIcon={<ArrowBack sx={{ color: '#ffffff' }} />} 
                 onClick={() => navigate('/dashboard')}
-                sx={{ color: '#94a3b8' }}
+                sx={{ color: '#ffffff', fontWeight: 700, textTransform: 'none', '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.08)' } }}
               >
                 Quay lại Dashboard
               </Button>
@@ -296,7 +431,7 @@ function FruitManagement() {
             </Box>
             
             <Stack direction="row" spacing={2}>
-              <IconButton onClick={fetchFruits} disabled={loading} color="inherit" sx={{ border: '1px solid rgba(255,255,255,0.1)' }}>
+              <IconButton onClick={fetchFruits} disabled={loading} color="inherit" sx={{ border: '1px solid rgba(27, 94, 32, 0.08)' }}>
                 <Refresh />
               </IconButton>
               <Button
@@ -312,16 +447,16 @@ function FruitManagement() {
           </Box>
 
           {/* Fruits Data Table */}
-          <Card sx={{ border: '1px solid rgba(255, 255, 255, 0.08)', bgcolor: '#112240', borderRadius: 3 }}>
+          <Card sx={{ border: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', borderRadius: 3 }}>
             <TableContainer component={Paper} elevation={0} sx={{ bgcolor: 'transparent' }}>
               <Table sx={{ minWidth: 650 }}>
-                <TableHead sx={{ bgcolor: 'rgba(255,255,255,0.02)' }}>
+                <TableHead sx={{ bgcolor: 'rgba(255, 255, 255, 0.01)' }}>
                   <TableRow>
-                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>ID</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Tên loại quả</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Tên khoa học</TableCell>
-                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>Mô tả chi tiết</TableCell>
-                    <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(255,255,255,0.08)', pr: 4 }}>Thao tác</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>ID</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Tên loại quả</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Tên khoa học</TableCell>
+                    <TableCell sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }}>Mô tả chi tiết</TableCell>
+                    <TableCell align="right" sx={{ fontWeight: 700, color: 'text.primary', borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pr: 4 }}>Thao tác</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -330,12 +465,12 @@ function FruitManagement() {
                       <TableRow 
                         key={fruit.fruitId}
                         sx={{ 
-                          '&:hover': { bgcolor: 'rgba(255,255,255,0.02)' },
-                          '& td': { borderBottom: '1px solid rgba(255,255,255,0.05)' }
+                          '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.01)' },
+                          '& td': { borderBottom: '1px solid rgba(27, 94, 32, 0.08)' }
                         }}
                       >
                         <TableCell sx={{ color: 'text.secondary', fontWeight: 600 }}>{fruit.fruitId}</TableCell>
-                        <TableCell sx={{ color: '#f8fafc', fontWeight: 700 }}>{fruit.fruitName}</TableCell>
+                        <TableCell sx={{ color: 'text.primary', fontWeight: 700 }}>{fruit.fruitName}</TableCell>
                         <TableCell sx={{ color: 'secondary.light', fontStyle: 'italic' }}>{fruit.scientificName || 'Chưa cập nhật'}</TableCell>
                         <TableCell sx={{ color: 'text.secondary', maxWidth: 300, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {fruit.description || 'Không có mô tả'}
@@ -343,7 +478,7 @@ function FruitManagement() {
                         <TableCell align="right" sx={{ pr: 3 }}>
                           <Stack direction="row" spacing={1} justifyContent="flex-end">
                             <Tooltip title="Chỉnh sửa">
-                              <IconButton size="small" onClick={() => handleOpenEditDialog(fruit)} sx={{ color: 'secondary.main', '&:hover': { bgcolor: 'rgba(0,176,255,0.1)' } }}>
+                              <IconButton size="small" onClick={() => handleOpenEditDialog(fruit)} sx={{ color: 'secondary.main', '&:hover': { bgcolor: 'rgba(255, 152, 0, 0.08)' } }}>
                                 <Edit fontSize="small" />
                               </IconButton>
                             </Tooltip>
@@ -376,10 +511,10 @@ function FruitManagement() {
           fullWidth
           maxWidth="sm"
           PaperProps={{
-            sx: { bgcolor: '#112240', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 3 }
+            sx: { bgcolor: 'background.paper', border: '1px solid rgba(0, 0, 0, 0.08)', borderRadius: 3 }
           }}
         >
-          <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid rgba(255,255,255,0.05)', pb: 2 }}>
+          <DialogTitle sx={{ fontWeight: 800, borderBottom: '1px solid rgba(27, 94, 32, 0.08)', pb: 2 }}>
             {editMode ? 'Chỉnh sửa loại hoa quả' : 'Thêm mới loại hoa quả'}
           </DialogTitle>
           <DialogContent sx={{ mt: 2 }}>
@@ -417,7 +552,7 @@ function FruitManagement() {
               />
             </Stack>
           </DialogContent>
-          <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+          <DialogActions sx={{ p: 3, borderTop: '1px solid rgba(27, 94, 32, 0.08)' }}>
             <Button onClick={handleCloseDialog} color="inherit" sx={{ color: 'text.secondary' }}>
               Hủy
             </Button>
@@ -432,7 +567,7 @@ function FruitManagement() {
           open={openDeleteDialog}
           onClose={handleCloseDeleteDialog}
           PaperProps={{
-            sx: { bgcolor: '#112240', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 3 }
+            sx: { bgcolor: 'background.paper', border: '1px solid rgba(0, 0, 0, 0.08)', borderRadius: 3 }
           }}
         >
           <DialogTitle sx={{ fontWeight: 800 }}>Xác nhận xóa</DialogTitle>
@@ -467,7 +602,7 @@ function FruitManagement() {
         </Snackbar>
 
         {/* Footer */}
-        <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(255,255,255,0.05)', bgcolor: '#0b172a', textAlign: 'center' }}>
+        <Box sx={{ mt: 'auto', py: 3, borderTop: '1px solid rgba(27, 94, 32, 0.08)', bgcolor: 'background.paper', textAlign: 'center' }}>
           <Container maxWidth="lg">
             <Typography variant="body2" color="text.secondary">
               © {new Date().getFullYear()} FruitChain Platform. Cổng quản trị chuỗi cung ứng.
